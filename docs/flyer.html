@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gluroo Display: your Gluroo data, always in view</title>
+<meta name="description" content="Open-source firmware that turns a Freenove 3.5-inch ESP32-S3 touch display into a desk or bedside screen for Gluroo glucose, carbs and insulin.">
+<style>
+  @page { size: letter; margin: 0; }
+  :root {
+    --ink: #14202a; --muted: #52616b; --line: #d5dee3; --paper: #ffffff; --wash: #f1f6f4;
+    --green: #2f9e6e; --green-ink: #0b3d27; --pink: #d9508c; --blue: #3f86c4; --orange: #e0832e;
+    --display: ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", system-ui, sans-serif;
+    --body: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #e6ecea; }
+  body { font-family: var(--body); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 8.5in; height: 11in; margin: 0 auto; background: var(--paper); padding: 0.45in 0.55in 0.35in;
+          display: grid; grid-template-rows: auto auto auto auto auto auto auto; align-content: start; gap: 0.13in; overflow: hidden; }
+  @media screen { .page { margin: 0 auto; box-shadow: 0 10px 40px rgba(0,0,0,.15); } }
+  h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.01em; }
+  p { margin: 0; }
+
+  header { display: grid; gap: 6px; }
+  .eyebrow { font: 700 11px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--green); }
+  h1 { font-size: 40px; line-height: 1.02; }
+  h1 span { color: var(--green); }
+  .lede { font-size: 14.5px; line-height: 1.45; color: var(--muted); max-width: 6.6in; }
+
+  .hero { display: grid; place-items: center; padding: 6px 0 2px; }
+  .device { background: linear-gradient(160deg, #2b3136, #15181b 55%, #0b0c0e); border-radius: 18px; padding: 14px;
+            box-shadow: 0 18px 36px rgba(10, 20, 25, .28), inset 0 1px 0 rgba(255,255,255,.08); }
+  .device img { display: block; width: 3.7in; height: auto; image-rendering: pixelated; border-radius: 4px; }
+  .caption { font-size: 11px; color: var(--muted); margin-top: 8px; text-align: center; }
+
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px 11px; display: grid; gap: 6px; align-content: start; }
+  .card h3 { font-size: 14.5px; display: flex; align-items: center; gap: 7px; }
+  .card h3 i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+  .card p { font-size: 11.2px; line-height: 1.42; color: var(--muted); }
+
+  .flow { background: var(--wash); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+  .flow h2 { font-size: 15px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; gap: 0; }
+  .step { position: relative; text-align: center; font-size: 11px; line-height: 1.25; padding: 6px 6px; background: #fff;
+          border: 1px solid var(--line); border-radius: 10px; margin: 0 12px; display: grid; gap: 2px; align-content: center; }
+  .step b { font-size: 12.5px; }
+  .step span { color: var(--muted); }
+  .step:not(:last-child)::after { content: "→"; position: absolute; right: -19px; top: 50%; transform: translateY(-50%);
+          font: 700 16px var(--body); color: var(--green); }
+  .step.me { border-color: var(--green); background: #eaf7f0; }
+
+  .bottom { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-content: start; }
+  .need h2, .touch h2 { font-size: 15px; margin-bottom: 6px; }
+  .need ul { margin: 0; padding-left: 18px; font-size: 11.5px; line-height: 1.45; color: var(--ink); }
+  .need li span { color: var(--muted); }
+  .need a { color: var(--green); text-decoration: none; font-weight: 600; }
+  .touch table { border-collapse: collapse; width: 100%; font-size: 11.8px; }
+  .touch td { padding: 3px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .touch td:first-child { font-weight: 600; padding-right: 10px; white-space: nowrap; }
+  .touch td:last-child { color: var(--muted); }
+
+  .safety { border: 1.5px solid var(--orange); background: #fff7ef; border-radius: 12px; padding: 10px 14px; font-size: 11.5px; line-height: 1.45; }
+  .safety b { color: #a85211; }
+
+  footer { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 10px;
+           font-size: 12px; color: var(--muted); }
+  footer b { color: var(--ink); font-size: 14px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="eyebrow">Free · open source · for Gluroo families</div>
+    <h1>Your Gluroo data, <span>always in view.</span></h1>
+    <p class="lede">Gluroo Display turns a 3.5-inch touch screen into a desk or bedside glance at the person you care for: their latest glucose, the carbs and insulin still working, and a graph that reads just like the Gluroo app. No phone to unlock, no app to open.</p>
+  </header>
+
+  <div class="hero">
+    <div class="device"><img src="screens/main.png" alt="Gluroo Display showing 158 mg/dL rising, 36 g active carbs, 4.1 u insulin on board, and a 6-hour graph"></div>
+    <div class="caption">Actual screen, drawn by the firmware itself, with made-up data.</div>
+  </div>
+
+  <section class="features">
+    <div class="card"><h3><i style="background:var(--green)"></i>At a glance</h3>
+      <p>Latest BG in its range colour with trend and change, active carbs and insulin on board, the current basal rate, and a big clock.</p></div>
+    <div class="card"><h3><i style="background:var(--pink)"></i>A graph that explains</h3>
+      <p>6, 12 or 24 hours of readings, boluses, carbs and basal. Curves show carbs absorbing against insulin acting, and the gap that a pre-bolus closes.</p></div>
+    <div class="card"><h3><i style="background:var(--orange)"></i>Never stale</h3>
+      <p>Old data can't pass as new. Ages turn orange, then "NO NEW BG", then the number hides. It even catches Gluroo re-posting an old value.</p></div>
+    <div class="card"><h3><i style="background:var(--blue)"></i>Touch to explore</h3>
+      <p>Swipe back through earlier hours, tap NOW to return, switch the graph length, and show or hide the carb and insulin curves.</p></div>
+  </section>
+
+  <section class="flow">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>Sensor &amp; pump</b><span>CGM readings, doses</span></div>
+      <div class="step"><b>Phone</b><span>uploads to Gluroo</span></div>
+      <div class="step"><b>Gluroo</b><span>Global Connect link</span></div>
+      <div class="step"><b>Your WiFi</b><span>about every 5 min</span></div>
+      <div class="step me"><b>Gluroo Display</b><span>on the desk or bedside</span></div>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <div class="need">
+      <h2>What you need</h2>
+      <ul>
+        <li><b>Freenove FNK0104N</b> 3.5" ESP32-S3 touch display <span>(the N model: <a href="https://a.co/d/03o7vps7">a.co/d/03o7vps7</a>)</span></li>
+        <li>A USB-C data cable and any computer, <span>once, to install</span></li>
+        <li><b>Gluroo</b> with <b>Global Connect</b> turned on <span>(URL + token)</span></li>
+        <li>2.4 GHz WiFi and a USB power supply</li>
+        <li>About 20 minutes <span>with the step-by-step guide</span></li>
+      </ul>
+    </div>
+    <div class="touch">
+      <h2>One touch away</h2>
+      <table>
+        <tr><td>Tap the BG</td><td>Large number, readable across the room</td></tr>
+        <tr><td>Tap AC or IOB</td><td>Show or hide that curve</td></tr>
+        <tr><td>Tap the graph</td><td>6 h → 12 h → 24 h</td></tr>
+        <tr><td>Swipe right</td><td>Earlier hours; tap NOW to come back</td></tr>
+        <tr><td>Tap the clock</td><td>The settings address</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <div class="safety"><b>Not a medical device.</b> Gluroo Display is a hobby project, not approved by any regulator and not affiliated with Gluroo or Freenove. Data can be late or missing, it has no alarms, and its carb, insulin and estimate figures are simple models. Never dose from it, and keep your CGM and pump alerts on.</div>
+
+  <footer><span><b>github.com/vortecguy/gluroo-display</b></span><span>Install guide · user manual · source code · MIT license</span></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,143 @@
+# Gluroo Display user manual
+
+Gluroo Display shows the data Gluroo receives about the person you follow: glucose readings, boluses, carbs, insulin on board and basal rates. It reads them from Gluroo over WiFi about every 5 minutes. This manual explains what is on the screen, how to use the touch screen, and what each setting does.
+
+> **Not a medical device.** Everything on this screen can be late, missing or wrong. It has no alarms. Read [the warnings and limitations](SAFETY.md).
+
+- [The main screen](#the-main-screen)
+- [Touch controls](#touch-controls)
+- [Looking back](#looking-back)
+- [How it shows old data](#how-it-shows-old-data)
+- [The large-number view](#the-large-number-view)
+- [The graph's curves and the estimate](#the-graphs-curves-and-the-estimate)
+- [Settings](#settings)
+
+## The main screen
+
+<img src="img/screen-tour.png" alt="The main screen with numbered labels">
+
+| # | Part | What it shows |
+|---|---|---|
+| 1 | **Latest BG and trend arrow** | The latest reading in its range colour: **green** in your target range, **orange** above it, **red** below it. The arrow is the trend Gluroo reports; two arrows mean a fast change. `LOW` or `HIGH` means the sensor reported a value outside its range. |
+| 2 | **AC \| IOB** | **AC**, active carbs: grams of carbs still being absorbed, from the display's own carb model. **IOB**, insulin on board: Gluroo's own figure. Gray when the data behind them is old. Tap either half to hide or show its curve on the graph. |
+| 3 | **Clock** | Local time from the internet. Tap it to show the settings address. |
+| 4 | **Estimated BG** | Where BG may end up once today's active carbs and insulin have finished, and when ("by 5:20p"). It is a rough sum (see [below](#the-graphs-curves-and-the-estimate)), not a forecast. Hidden when your correction factor is not set or the data is old. |
+| 5 | **Change and age** | The change since the previous reading (`+6`) and how long ago the latest reading was taken (`2m`). The age turns orange after 10 minutes. |
+| 6 | **Basal** (graph) | The basal rate the pump delivered, as a solid step line, and your scheduled basal, dashed (if you entered your schedule in the settings). |
+| 7 | **Readings** | Every reading in the window as a dot, coloured like the value. Gaps mean no readings arrived; nothing is filled in. |
+| 8 | **Carb and insulin scale** | The pink numbers on the left are grams of carbs per hour (g/h), for the curves at the bottom. The scale grows (30, 40, 60, 80, 120) so a big meal is never cut off. |
+| 9 | **Current basal rate** | The latest basal rate the pump reported. Pump data often reaches Gluroo in batches; when it is more than 15 minutes old, its age shows in gray after it (`77m`). |
+| 10 | **Now** | The dotted line is the present. To its right, the next 2 hours. |
+| 11 | **BG scale and target range** | Fixed scale from 40 to 400 mg/dL. The dark green band is your target range. |
+| 12 | **Next 2 hours** | The carb and insulin curves carried forward, drawn stippled and dashed because they are projections. No BG is projected. |
+| 13 | **Graph length** | 6h, 12h or 24h. Tap the graph to change it. |
+| 14 | **Carbs absorbing and insulin acting** | Pink filled curve: how fast carbs are being absorbed. Blue line: how fast insulin is acting, in the same units (grams of carbs it covers per hour). **Hot pink** fills the gap where carbs are absorbing faster than insulin is acting, which is when BG tends to rise. |
+| 15 | **Carbs and boluses** | A pink dot with its grams for each carb entry; a blue bar with its units for each bolus. Labels that would overlap are left out. |
+
+A small **orange dot** in the top right corner means the last attempt to fetch data failed. What you see is from earlier.
+
+## Touch controls
+
+<img src="img/touch-zones.png" alt="The parts of the screen you can tap">
+
+| Touch | Does |
+|---|---|
+| **Tap the BG value** | Switches to the [large-number view](#the-large-number-view). Tap anywhere to come back. |
+| **Tap AC** | Hides or shows the carb curve on the graph. A hidden curve's half of the pill is drawn as an outline. |
+| **Tap IOB** | Hides or shows the insulin curve. |
+| **Tap the clock** | Shows the settings address under the clock for a minute (tap again to hide it). |
+| **Tap the graph** | Graph length: 6 h → 12 h → 24 h → 6 h. |
+| **Swipe right on the graph** | Shows the hours before this window ([Looking back](#looking-back)). |
+| **Swipe left on the graph** | Moves forward again, up to now. |
+| **Hold anywhere for 6 seconds** | Opens the setup hotspot (to change WiFi). |
+
+The display remembers the graph length and which curves are shown, even after a power cut.
+
+If the screen is dimmed to off at night, the first touch only lights it for 15 seconds.
+
+<p>
+<img src="screens/12h.png" width="400" alt="12-hour graph">
+<img src="screens/24h.png" width="400" alt="24-hour graph">
+</p>
+<p>
+<img src="screens/ac-hidden.png" width="400" alt="Carb curve hidden: the AC half of the pill is an outline">
+<img src="screens/iob-hidden.png" width="400" alt="Insulin curve hidden: the IOB half of the pill is an outline">
+</p>
+
+## Looking back
+
+<img src="img/touch-history.png" alt="Looking back at an earlier window, with the NOW button">
+
+Swipe right on the graph to see the window before the current one, at the same length: with a 6-hour graph, the 6 hours before that, and so on, up to 30 days back. The label at the top shows which hours you are looking at. "Loading..." shows while the display fetches that time from Gluroo, which takes a second or two.
+
+- Swipe left to move forward again.
+- Tap **NOW** (bottom right) to jump back to the latest data.
+- If you leave it, the display returns to now by itself after a minute. The time is a setting.
+
+The header (BG, AC, IOB, clock) always shows the latest data, even while the graph shows an earlier time.
+
+## How it shows old data
+
+A reading that looks current but isn't is the most dangerous thing a display like this can show. So the display marks the age of the latest reading in stages:
+
+<img src="img/data-age.png" alt="Current, 10 minutes, 15 minutes and 60 minutes old">
+
+| Age of the latest reading | The display |
+|---|---|
+| Up to 10 minutes | Normal. |
+| From 10 minutes | The age turns orange. |
+| From 15 minutes (a setting) | **Stale.** The value is gray and crossed out; arrow, change and estimate disappear; AC and IOB turn gray; **NO NEW BG** shows with how long it has been; the graph is hatched from the last reading to now. |
+| From 60 minutes | The number is replaced by `---`. |
+
+**Why readings stop.** Readings travel from the sensor to a phone, from the phone to Gluroo, and from Gluroo to the display. When the phone is out of range of the sensor or pump, or offline, no new readings reach Gluroo. When it is back in range, the phone uploads what it missed and the display catches up by itself.
+
+**Gluroo's re-posts.** While it has no new readings, Gluroo keeps publishing the last value again every 10 to 18 minutes with a fresh timestamp, so an old value can look only minutes old. The display recognises these re-posts and ignores them: a reading with exactly the same value as the one before it, arriving more than 7½ minutes after it, is treated as a re-post. Real readings come every 5 minutes and nearly always change. The age shown is the age of the last real reading.
+
+**IOB.** Gluroo's IOB has no timestamp. The display turns AC and IOB gray if it could not refresh them for 10 minutes.
+
+## The large-number view
+
+<img src="screens/large.png" width="480" alt="Large-number view">
+
+Tap the BG value to show just the reading, very large, with its trend, change, IOB and AC. It follows the same rules for old data. Tap anywhere to return to the graph.
+
+## The graph's curves and the estimate
+
+These are calculated by the display from the boluses, carbs and basal rates in Gluroo and the settings you enter. They are **simple models**, not your pump's or Gluroo's calculations, and they will differ from both. They are there to make timing visible, not to dose from.
+
+- **Carbs absorbing** (pink): each carb entry is absorbed along a bell-shaped curve that peaks at *carbs absorb fastest at* (default 60 minutes) and ends at *carb absorption time* (default 5 hours). Every meal is treated the same, whatever it was.
+- **Insulin acting** (blue): each bolus acts along a bell-shaped curve that peaks at *insulin peak* (default 75 minutes) and ends at *insulin action time* (default 4 hours). Basal above or below your schedule counts too, if you entered the schedule. The curve is multiplied by your carb ratio, so both curves are in grams of carbs per hour.
+- **Hot pink gap**: carbs absorbing faster than insulin is acting. A pre-bolus moves the blue curve earlier and shrinks the gap.
+- **AC**: grams of carbs not yet absorbed, from the same carb curve. Gluroo's own COB is not used, because it often reads 0.
+- **Estimate**: latest BG − IOB × correction factor + AC × correction factor ÷ carb ratio. It ignores basal changes, exercise, illness, hormones and everything else that moves BG.
+
+## Settings
+
+Open the settings page from a phone or computer on the same WiFi: tap the clock to see the address, open it, and tap **Setup**. Save applies the changes at once.
+
+| Setting | What it does | Default |
+|---|---|---|
+| Gluroo URL | Your Global Connect Nightscout URL, `https://….ns.gluroo.com`. | — |
+| Access token | From Global Connect. Leave blank to keep the saved one; it is never shown again. | — |
+| Low target, High target | Your target range: the green band and the colours. In mg/dL. | 70, 180 |
+| Urgent low, Urgent high | Reserved for sound alerts, which are planned. Not used yet. | 55, 250 |
+| Show mmol/L | 1 shows values in mmol/L. Targets are still entered in mg/dL. | 0 |
+| Time zone | POSIX time zone, for the clock and hour labels. US Eastern `EST5EDT,M3.2.0,M11.1.0`, Central `CST6CDT,M3.2.0,M11.1.0`, Mountain `MST7MDT,M3.2.0,M11.1.0`, Pacific `PST8PDT,M3.2.0,M11.1.0`. | US Central |
+| 24-hour clock | 1 for 13:05 instead of 1:05 PM. | 0 |
+| Brightness % (day) | Screen brightness. | 80 |
+| Brightness % at night | 0 turns the screen off at night (a touch lights it for 15 s). | 15 |
+| Night starts / ends at hour | The night window, 0–23. The same hour for both turns night dimming off. | 22, 6 |
+| Show boluses, carbs and IOB | 0 shows glucose only. | 1 |
+| Insulin action time for IOB | Used for IOB only if Gluroo sends none. Minutes. | 300 |
+| Correction factor | mg/dL one unit lowers BG. Needed for the estimate; 0 hides it. **Use your own value.** | — |
+| Carb ratio | Grams of carbs one unit covers. Puts insulin on the carb scale. **Use your own value.** | — |
+| Carb absorption time | How long carbs take to absorb. Minutes. | 300 |
+| Carbs absorb fastest at | Minutes after eating. | 60 |
+| Insulin action time, insulin peak | The insulin curve's length and peak, in minutes. The action time must be at least 2.5 × the peak. | 240, 75 |
+| Scheduled basal | Your pump's basal schedule in local time, such as `0:00=0.9,6:00=1.1,12:00=1.0`. Draws the dashed line and lets the insulin curve count basal above or below it. **Use your own schedule.** | — |
+| Graph shows the next 2 hours | 0 ends the graph at now. | 1 |
+| Return to now after | Seconds before a look-back returns to now by itself (10–3600). | 60 |
+| Show BG as stale after | Minutes before the value is marked stale (6–60). | 15 |
+| Turn the picture upside down | 1 for the other landscape orientation. | 0 |
+
+WiFi is changed from the setup hotspot: hold the screen for 6 seconds, or use **Configure WiFi** on the settings page.
