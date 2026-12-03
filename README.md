@@ -29,6 +29,7 @@ It is all driven by touch:
 | AC or IOB | Hides or shows that curve on the graph |
 | The clock | Says the BG and insulin on board out loud |
 | Double tap the clock | Shows the settings address for a minute |
+| Say **"Hey Gluroo"** | Says the BG and insulin on board out loud (microphone setting on) |
 | The graph | 6 h → 12 h → 24 h |
 | Swipe right / left on the graph | Earlier / later data; **NOW** returns to the latest |
 | Hold 6 seconds | Opens the setup hotspot |
@@ -39,7 +40,7 @@ The [user manual](docs/USER-MANUAL.md) explains every part of the screen.
 
 - A **Freenove FNK0104N** (ESP32-S3, 16 MB flash, 8 MB PSRAM, 3.5" 320×480 ST77922 touch screen), [on Amazon](https://a.co/d/03o7vps7). Other FNK0104 variants use different screens and will not work as is.
 - A USB-C data cable and a computer (Mac, Windows or Linux) for the one-time install, then any USB power supply.
-- Optional: a small speaker (8 Ω, 1–3 W, 2-pin plug) in the board's SPEAKER socket, to hear the BG.
+- Optional: a small speaker (8 Ω, 1–3 W, 2-pin plug) in the board's SPEAKER socket, to hear the BG. "Hey Gluroo" uses the board's built-in microphone; nothing else is needed.
 - **Gluroo** with **Global Connect** turned on: its Nightscout URL and access token.
 - 2.4 GHz WiFi.
 

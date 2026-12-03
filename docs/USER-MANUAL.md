@@ -20,7 +20,7 @@ Gluroo Display shows the data Gluroo receives about the person you follow: gluco
 |---|---|---|
 | 1 | **Latest BG and trend arrow** | The latest reading in its range colour: **green** in your target range, **orange** above it, **red** below it. The arrow is the trend Gluroo reports; two arrows mean a fast change. `LOW` or `HIGH` means the sensor reported a value outside its range. |
 | 2 | **AC \| IOB** | **AC**, active carbs: grams of carbs still being absorbed, from the display's own carb model. **IOB**, insulin on board: Gluroo's own figure. Gray when the data behind them is old. Tap either half to hide or show its curve on the graph. |
-| 3 | **Clock** | Local time from the internet. Tap it to hear the BG and insulin; double tap it to show the settings address. |
+| 3 | **Clock** | Local time from the internet. Tap it to hear the BG and insulin; double tap it to show the settings address. A small **microphone** left of it means the display is listening for ["Hey Gluroo"](#hey-gluroo): gray while listening, green when it has heard you. |
 | 4 | **Estimated BG** | Where BG may end up once today's active carbs and insulin have finished, and when ("by 5:20p"). It is a rough sum (see [below](#the-graphs-curves-and-the-estimate)), not a forecast. Hidden when your correction factor is not set or the data is old. |
 | 5 | **Change and age** | The change since the previous reading (`+6`) and how long ago the latest reading was taken (`2m`). The age turns orange after 10 minutes. |
 | 6 | **Basal** (graph) | The basal rate the pump delivered, as a solid step line, and your scheduled basal, dashed (if you entered your schedule in the settings). |
@@ -51,6 +51,7 @@ A small **orange dot** in the top right corner means the last attempt to fetch d
 | **Swipe right on the graph** | Shows the hours before this window ([Looking back](#looking-back)). |
 | **Swipe left on the graph** | Moves forward again, up to now. |
 | **Hold anywhere for 6 seconds** | Opens the setup hotspot (to change WiFi). |
+| **Say "Hey Gluroo"** | Same as tapping the clock, without touching it. Needs the **Microphone** setting on (["Hey Gluroo"](#hey-gluroo)). |
 
 The display remembers the graph length and which curves are shown, even after a power cut.
 
@@ -78,10 +79,18 @@ Set the loudness with **Speaker volume** on the settings page: 100 is the loudes
 
 With **Microphone** turned on in the settings, say **"Hey Gluroo"** and the display answers as if you had tapped the clock. A small microphone shows left of the clock while it listens, and turns green when it hears you.
 
+<p>
+<img src="screens/mic-listening.png" width="400" alt="Gray microphone left of the clock: listening for Hey Gluroo">
+<img src="screens/mic-heard.png" width="400" alt="Green microphone left of the clock: Hey Gluroo heard">
+</p>
+
+To turn it on, open the settings page (double tap the clock for its address), tap **Setup**, set **Microphone** to 1 and save. The microphone icon appears at once. Set it back to 0 to stop listening; the display then shows no icon. The microphone is the small hole marked MIC on the board, so leave it uncovered.
+
 - The microphone is **off** until you turn it on.
 - The wake word is recognised on the display itself. Sound is never recorded, stored or sent anywhere: it goes straight into the detector and is dropped.
 - It does not listen while it is talking, so its own voice can't set it off.
 - Like any wake word, it can miss you in a noisy room or now and then react to something that sounds similar. Speak towards the display from a few metres at most.
+- If it doesn't answer, check the icon is showing, say it again a little more clearly ("hey GLOO-roo"), or tap the clock instead.
 
 <p>
 <img src="screens/12h.png" width="400" alt="12-hour graph">

@@ -94,6 +94,7 @@ Within a minute the display shows your data. The settings page stays at the same
 
 - Put it where it can be seen but not where it is your only way of knowing: it has **no alarm**.
 - To hear the BG when you tap the clock, plug a small speaker (8 Ω, 1–3 W) into the **SPEAKER** socket on the back.
+- To ask for it by voice, set **Microphone** to 1 on the settings page and say **"Hey Gluroo"**. It uses the board's built-in microphone, so keep the hole marked MIC uncovered. See the [user manual](USER-MANUAL.md#hey-gluroo).
 - Keep it within good WiFi range. When WiFi drops it shows "Connecting to WiFi" and keeps retrying.
 - To use it upside down (cable on the other side), set **Turn the picture upside down** to 1 on the settings page.
 
@@ -116,4 +117,5 @@ Flash the new release the same way as in step 2. WiFi and Gluroo settings are ke
 | **cannot reach Gluroo** | The internet or Gluroo is down. It retries every minute. |
 | A small **orange dot** top right | The last data fetch failed; the data shown is from earlier. |
 | **NO NEW BG** | Gluroo has no new reading, often because the phone is away from the pump or sensor. See the [user manual](USER-MANUAL.md#how-it-shows-old-data). |
+| No microphone icon left of the clock, or "Hey Gluroo" doesn't answer | Set **Microphone** to 1 on the settings page. Check the speaker is plugged in and **Speaker volume** isn't 0. Speak towards the display from a few metres at most. |
 | Settings page won't open | Use the IP address, not `.local`, and make sure you are on the same WiFi. Double tap the clock to see the address. |
