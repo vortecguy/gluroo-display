@@ -72,10 +72,11 @@ def screen_tour():
     L, R = ox - 36, ox + 960 + 36
     items = [
         # (point on the 480x320 screen, label position, anchor, text)
-        ((60, 40), (ox + 40, top1), "start", "Latest BG and trend arrow"),
-        ((212, 36), (ox + 360, top1), "start", "AC | IOB: active carbs, insulin on board"),
+        ((60, 40), (L, 200), "end", "Latest BG and trend arrow"),
+        ((212, 36), (ox + 260, top2), "start", "AC | IOB: active carbs, insulin on board"),
         ((450, 30), (R, 210), "start", "Clock"),
-        ((215, 88), (ox + 520, top2), "start", "Estimated BG once carbs and insulin have run out"),
+        ((344, 22), (ox + 900, top1), "start", "Microphone (when turned on)"),
+        ((215, 88), (ox + 40, top1), "start", "Estimated BG once carbs and insulin have run out"),
         ((22, 90), (L, 330), "end", "Change since last reading, age"),
         ((90, 219), (L, 470), "end", "Basal: delivered (solid), scheduled (dashed)"),
         ((110, 247), (L, 560), "end", "Readings, coloured by range"),
@@ -88,7 +89,7 @@ def screen_tour():
         ((316, 262), (ox + 600, bot1), "start", "Carbs absorbing (pink), insulin acting (blue)"),
         ((296, 243), (ox + 380, bot2), "start", "Carbs (g) and boluses (u)"),
     ]
-    body = device(ox, oy, "doc_main", s)
+    body = device(ox, oy, "tour_main", s)
     for n, ((x, y), (lx, ly), anchor, text) in enumerate(items, 1):
         px, py = P(x, y)
         body += callout(px, py, lx, ly, text, anchor, n)
@@ -98,10 +99,10 @@ def screen_tour():
 def touch_zones(hits):
     s, ox, oy = 2, 40, 110
     w, h = 960 + 2 * ox, 640 + oy + 50
-    body = device(ox, oy, "doc_main", s)
+    body = device(ox, oy, "tour_main", s)
     zones = [  # (hit area, colour, label, label row)
         ("carbs", "#e86aa0", "Tap AC: carbs on the graph on/off", 30),
-        ("clock", "#ffffff", "Tap the clock: settings address", 30),
+        ("clock", "#ffffff", "Tap the clock: hear the BG", 30),
         ("value", "#f6a04d", "Tap the BG: large number", 70),
         ("insulin", "#78b4e6", "Tap IOB: insulin on the graph on/off", 70),
     ]
@@ -124,7 +125,7 @@ def touch_zones(hits):
              f'<text x="{cx}" y="{cy + 28}" font-size="17" fill="{INK}" text-anchor="middle">Tap: 6 h → 12 h → 24 h</text>'
              f'<text x="{cx}" y="{cy + 54}" font-size="17" fill="{INK}" text-anchor="middle">Swipe right: earlier · Swipe left: later</text>')
     body += (f'<text x="{w / 2}" y="{h - 14}" font-size="16" fill="{MUTED}" text-anchor="middle">'
-             f'Hold anywhere for 6 seconds to open the setup hotspot</text>')
+             f'Double tap the clock for the settings address · Hold anywhere for 6 seconds for the setup hotspot</text>')
     return svg_doc(w, h, body), (w, h)
 
 
@@ -178,7 +179,7 @@ def to_png(svg, size, out):
 
 
 def main():
-    if not (BUILD / "doc_main.png").exists():
+    if not (BUILD / "tour_main.png").exists():
         sys.exit("run `make -C test/host preview` first")
     IMG.mkdir(parents=True, exist_ok=True)
     SCREENS.mkdir(parents=True, exist_ok=True)

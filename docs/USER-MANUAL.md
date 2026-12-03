@@ -20,19 +20,20 @@ Gluroo Display shows the data Gluroo receives about the person you follow: gluco
 |---|---|---|
 | 1 | **Latest BG and trend arrow** | The latest reading in its range colour: **green** in your target range, **orange** above it, **red** below it. The arrow is the trend Gluroo reports; two arrows mean a fast change. `LOW` or `HIGH` means the sensor reported a value outside its range. |
 | 2 | **AC \| IOB** | **AC**, active carbs: grams of carbs still being absorbed, from the display's own carb model. **IOB**, insulin on board: Gluroo's own figure. Gray when the data behind them is old. Tap either half to hide or show its curve on the graph. |
-| 3 | **Clock** | Local time from the internet. Tap it to hear the BG and insulin; double tap it to show the settings address. A small **microphone** left of it means the display is listening for ["Hey Gluroo"](#hey-gluroo): gray while listening, green when it has heard you. |
-| 4 | **Estimated BG** | Where BG may end up once today's active carbs and insulin have finished, and when ("by 5:20p"). It is a rough sum (see [below](#the-graphs-curves-and-the-estimate)), not a forecast. Hidden when your correction factor is not set or the data is old. |
-| 5 | **Change and age** | The change since the previous reading (`+6`) and how long ago the latest reading was taken (`2m`). The age turns orange after 10 minutes. |
-| 6 | **Basal** (graph) | The basal rate the pump delivered, as a solid step line, and your scheduled basal, dashed (if you entered your schedule in the settings). |
-| 7 | **Readings** | Every reading in the window as a dot, coloured like the value. Gaps mean no readings arrived; nothing is filled in. |
-| 8 | **Carb and insulin scale** | The pink numbers on the left are grams of carbs per hour (g/h), for the curves at the bottom. The scale grows (30, 40, 60, 80, 120) so a big meal is never cut off. |
-| 9 | **Current basal rate** | The latest basal rate the pump reported. Pump data often reaches Gluroo in batches; when it is more than 15 minutes old, its age shows in gray after it (`77m`). |
-| 10 | **Now** | The dotted line is the present. To its right, the next 2 hours. |
-| 11 | **BG scale and target range** | Fixed scale from 40 to 400 mg/dL. The dark green band is your target range. |
-| 12 | **Next 2 hours** | The carb and insulin curves carried forward, drawn stippled and dashed because they are projections. No BG is projected. |
-| 13 | **Graph length** | 6h, 12h or 24h. Tap the graph to change it. |
-| 14 | **Carbs absorbing and insulin acting** | Pink filled curve: how fast carbs are being absorbed. Blue line: how fast insulin is acting, in the same units (grams of carbs it covers per hour). **Hot pink** fills the gap where carbs are absorbing faster than insulin is acting, which is when BG tends to rise. |
-| 15 | **Carbs and boluses** | A pink dot with its grams for each carb entry; a blue bar with its units for each bolus. Labels that would overlap are left out. |
+| 3 | **Clock** | Local time from the internet. Tap it to hear the BG and insulin; double tap it to show the settings address. |
+| 4 | **Microphone** | Shown only when the **Microphone** setting is on: the display is listening for ["Hey Gluroo"](#hey-gluroo). Gray while listening, green when it has heard you. |
+| 5 | **Estimated BG** | Where BG may end up once today's active carbs and insulin have finished, and when ("by 5:20p"). It is a rough sum (see [below](#the-graphs-curves-and-the-estimate)), not a forecast. Hidden when your correction factor is not set or the data is old. |
+| 6 | **Change and age** | The change since the previous reading (`+6`) and how long ago the latest reading was taken (`2m`). The age turns orange after 10 minutes. |
+| 7 | **Basal** (graph) | The basal rate the pump delivered, as a solid step line, and your scheduled basal, dashed (if you entered your schedule in the settings). |
+| 8 | **Readings** | Every reading in the window as a dot, coloured like the value. Gaps mean no readings arrived; nothing is filled in. |
+| 9 | **Carb and insulin scale** | The pink numbers on the left are grams of carbs per hour (g/h), for the curves at the bottom. The scale grows (30, 40, 60, 80, 120) so a big meal is never cut off. |
+| 10 | **Current basal rate** | The latest basal rate the pump reported. Pump data often reaches Gluroo in batches; when it is more than 15 minutes old, its age shows in gray after it (`77m`). |
+| 11 | **Now** | The dotted line is the present. To its right, the next 2 hours. |
+| 12 | **BG scale and target range** | Fixed scale from 40 to 400 mg/dL. The dark green band is your target range. |
+| 13 | **Next 2 hours** | The carb and insulin curves carried forward, drawn stippled and dashed because they are projections. No BG is projected. |
+| 14 | **Graph length** | 6h, 12h or 24h. Tap the graph to change it. |
+| 15 | **Carbs absorbing and insulin acting** | Pink filled curve: how fast carbs are being absorbed. Blue line: how fast insulin is acting, in the same units (grams of carbs it covers per hour). **Hot pink** fills the gap where carbs are absorbing faster than insulin is acting, which is when BG tends to rise. |
+| 16 | **Carbs and boluses** | A pink dot with its grams for each carb entry; a blue bar with its units for each bolus. Labels that would overlap are left out. |
 
 A small **orange dot** in the top right corner means the last attempt to fetch data failed. What you see is from earlier.
 

@@ -122,6 +122,11 @@ static void renderDocs() {
     d.limits.high = 180;
     d.limits.low = 70;
     render("doc_main", d);
+    // The annotated tour and touch diagrams show the microphone icon (the setting is off by default, so the plain
+    // screenshots don't). Its file name has no doc_ prefix, so it is not copied to docs/screens. Hits come from it.
+    ScreenState tour = d;
+    tour.mic = Mic::Listening;
+    render("tour_main", tour);
     FILE* f = fopen("build/doc_hits.json", "w");
     fprintf(f, "{\n");
     const HitAreas h = lastHitAreas();
