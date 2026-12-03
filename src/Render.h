@@ -37,6 +37,8 @@ struct HitAreas {
     HitBox clock;
 };
 
+enum class Mic : uint8_t { Off, Listening, Heard };  // Heard: just after "Hey Gluroo"
+
 struct ScreenState {
     ScreenMode mode = ScreenMode::Connecting;
     View view = View::ValueAndGraph;
@@ -81,6 +83,7 @@ struct ScreenState {
     int staleMinutes = 15;  // after this the value is struck through, insulin/carbs gray, "NO NEW BG" shown
     int hideMinutes = 60;   // after this the old value is not shown at all ("---")
     bool onBoardStale = false;  // Gluroo's IOB could not be refreshed for a while
+    Mic mic = Mic::Off;          // microphone icon left of the clock
     bool fetchProblem = false;  // the last Gluroo fetch failed (a small orange dot in the top bar)
     const char* title = "";
     const char* line1 = "";

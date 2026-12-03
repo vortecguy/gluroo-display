@@ -43,6 +43,7 @@ void Config::load() {
     showInsulin = p.getBool("sins", showInsulin);
     historyIdleSec = p.getUShort("histidle", historyIdleSec);
     volume = p.getUChar("spkvol", volume);  // early test builds kept "vol" on a quieter scale
+    microphone = p.getBool("mic", microphone);
     p.end();
 }
 
@@ -80,5 +81,6 @@ void Config::save() const {
     p.putBool("sins", showInsulin);
     p.putUShort("histidle", historyIdleSec);
     p.putUChar("spkvol", volume);
+    p.putBool("mic", microphone);
     p.end();
 }

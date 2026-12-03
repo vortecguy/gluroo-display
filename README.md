@@ -15,7 +15,7 @@ Open-source firmware that turns the **Freenove FNK0104N** 3.5" ESP32-S3 touch di
 
 - **The latest reading** in its range colour (green in range, orange high, red low), its trend arrow, the change since the last reading, and its age.
 - **Active carbs (AC) and insulin on board (IOB)** in a pill at the top, and an **estimated BG** once both have run out.
-- **The clock and the current basal rate.** Tap the clock and, with a speaker plugged in, it says the BG and insulin on board out loud.
+- **The clock and the current basal rate.** Tap the clock and, with a speaker plugged in, it says the BG and insulin on board out loud. Turn the microphone on and **"Hey Gluroo"** does the same, recognised on the display itself.
 - **A graph** of the last 6, 12 or 24 hours: readings, your target range, delivered and scheduled basal, boluses and carbs, and two curves for carbs being absorbed and insulin acting, carried 2 hours into the future.
 - **Old data is never shown as new.** At 10 minutes the age turns orange; at 15 the value is crossed out and "NO NEW BG" appears; at 60 the number is hidden. Gluroo re-posts the last value with fresh timestamps while the phone is away from the pump; the display recognises those re-posts and ignores them.
 
@@ -72,6 +72,7 @@ All screens in this repository use made-up data.
 - The connection to Gluroo is HTTPS, checked against the root certificates Gluroo and most Nightscout sites use (`include/RootCAs.h`).
 - **Anyone on your WiFi can open the settings page** and change the settings (but not read the token). Keep the display on a network you trust.
 - If Gluroo rejects the token, the display stops asking until the settings change.
+- The microphone is off by default. When on, "Hey Gluroo" is detected on the device; no audio is recorded or sent.
 
 ## Credits and license
 

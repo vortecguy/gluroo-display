@@ -160,6 +160,11 @@ static void renderDocs() {
     x.infoLine1 = "http://192.168.1.50";
     x.infoLine2 = "gluroo-display.local";
     render("doc_address", x);
+    x = d;
+    x.mic = Mic::Listening;
+    render("doc_mic_listening", x);
+    x.mic = Mic::Heard;
+    render("doc_mic_heard", x);
 
     // Getting old: 12 minutes (age turns orange), 23 minutes (stale), 75 minutes (value hidden).
     for (int age : {12, 23, 75}) {

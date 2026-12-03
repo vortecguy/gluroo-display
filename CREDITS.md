@@ -16,6 +16,10 @@ Gluroo Display was made by [vortecguy](https://github.com/vortecguy) for a famil
 
 - The spoken BG is a designed voice made with **[OmniVoice](https://huggingface.co/k2-fsa/OmniVoice)** (k2-fsa) in **[VoiceStudio](https://github.com/debpalash/VoiceStudio)**, and each clip was checked with **[faster-whisper](https://github.com/SYSTRAN/faster-whisper)**.
 
+## Wake word
+
+- "Hey Gluroo" was trained with **[microWakeWord](https://github.com/kahrendt/microWakeWord)** (Kevin Ahrendt) on voices from the **[Piper sample generator](https://github.com/rhasspy/piper-sample-generator)** (Michael Hansen), and runs on **TensorFlow Lite Micro** with Espressif's **esp-tflite-micro** and **ESP-NN**.
+
 ## Sister project
 
 - **[GlucoCube](https://github.com/vortecguy/glucocube)**: Dexcom glucose on an $11 Smart Weather Clock. Gluroo Display started from its glucose model, Nightscout parsing, root certificates and stale-data rules.

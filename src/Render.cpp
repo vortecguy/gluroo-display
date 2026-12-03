@@ -341,6 +341,17 @@ void drawHeader(Painter& p, const ScreenState& s, bool stale) {
     const int16_t clockLeft = right - ampmW - clockW;
     p.text(u8g2_font_logisoso38_tn, clockLeft, 50, digits, WHITE);
     hits.clock = {(int16_t)(clockLeft - 6), 0, (int16_t)(W - 1), 62};
+    // Microphone: a capsule on a stand, gray while listening for "Hey Gluroo", green once heard.
+    const int16_t micW = s.mic == Mic::Off ? 0 : 20;
+    if (micW) {
+        const int16_t cx = clockLeft - 12;
+        const uint16_t mc = s.mic == Mic::Heard ? BG_IN_RANGE : GRAY;
+        p.g.fillRoundRect(cx - 4, 16, 9, 16, 4, mc);
+        p.g.drawCircleHelper(cx, 26, 8, 4 | 8, mc);
+        p.g.drawCircleHelper(cx, 26, 7, 4 | 8, mc);
+        p.g.fillRect(cx - 1, 34, 3, 7, mc);
+        p.g.fillRect(cx - 5, 40, 11, 2, mc);
+    }
     if (*ampm) p.text(u8g2_font_helvB14_tf, right - ampmW + 4, 50, ampm, WHITE);
     int basal = 0, basalAge = 0;
     char basalText[24] = "", basalAgeText[12] = "";
@@ -363,7 +374,7 @@ void drawHeader(Painter& p, const ScreenState& s, bool stale) {
     snprintf(carbs, sizeof carbs, ac >= 0 ? "%dg" : "-g", ac);
     formatUnits(iobNow(s), ins, sizeof ins, true);
     // Values only inside the pill; the AC and IOB labels sit above it. A smaller font when space is short.
-    const int16_t room = clockLeft - leftEnd - 20;
+    const int16_t room = clockLeft - micW - leftEnd - 20;
     const uint8_t* vf = u8g2_font_helvB24_tf;
     int16_t cw = p.textWidth(vf, carbs) + 22, iw = p.textWidth(vf, ins) + 22;
     if (cw + iw > room) {
@@ -371,7 +382,7 @@ void drawHeader(Painter& p, const ScreenState& s, bool stale) {
         cw = p.textWidth(vf, carbs) + 18;
         iw = p.textWidth(vf, ins) + 18;
     }
-    int16_t left = (leftEnd + clockLeft) / 2 - (cw + iw) / 2;
+    int16_t left = (leftEnd + clockLeft - micW) / 2 - (cw + iw) / 2;
     if (left < leftEnd + 10) left = leftEnd + 10;
     const int16_t top = 18, h = 38;
     // Gray when the data behind it is old: never show insulin and carbs as if they were current.

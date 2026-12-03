@@ -16,6 +16,19 @@ Gluroo Display's own code is MIT licensed (see [LICENSE](LICENSE)). The firmware
 
 The spoken clips in `src/voice/voice.bin` were synthesised with [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) (k2-fsa) through [VoiceStudio](https://github.com/debpalash/VoiceStudio), as a designed voice (no real person's voice was cloned). OmniVoice's code is Apache 2.0, but its trained model is licensed **CC BY-NC 4.0** because of its training data. The clips are therefore offered for **non-commercial use only**, like the rest of this project. Generating them again with another synthesiser (`tools/voice/make_voice.py`) removes that restriction. The clips were checked with [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT) and OpenAI's Whisper small.en model (MIT); neither is part of the firmware.
 
+## Wake word
+
+The "Hey Gluroo" detector runs on the display with these libraries, bundled in `lib/` (see [lib/README.md](lib/README.md)):
+
+| Component | Copyright | License | Full text |
+|---|---|---|---|
+| [TensorFlow Lite Micro](https://github.com/tensorflow/tflite-micro), Espressif's port [esp-tflite-micro](https://github.com/espressif/esp-tflite-micro) 1.4.4, with [FlatBuffers](https://github.com/google/flatbuffers) | The TensorFlow Authors; Espressif Systems; Google Inc. | Apache 2.0 | [lib/tflm/LICENSE](lib/tflm/LICENSE) |
+| [ESP-NN](https://github.com/espressif/esp-nn) 1.5.0 | Espressif Systems | Apache 2.0 | [lib/espnn/LICENSE](lib/espnn/LICENSE) |
+| TensorFlow micro audio frontend, from [pymicro-features](https://github.com/rhasspy/pymicro-features) | The TensorFlow Authors; Michael Hansen | Apache 2.0 | [lib/microfrontend/LICENSE](lib/microfrontend/LICENSE) |
+| [KISS FFT](https://github.com/mborgerding/kissfft) (in the audio frontend) | © 2003-2010 Mark Borgerding | BSD 3-Clause | in `lib/microfrontend/kissfft/kiss_fft.cc` |
+
+The model `src/voice/hey_gluroo.tflite` was trained with [microWakeWord](https://github.com/kahrendt/microWakeWord) (Kevin Ahrendt, Apache 2.0) on samples from the [Piper sample generator](https://github.com/rhasspy/piper-sample-generator) (Michael Hansen, MIT) and its LibriTTS-R voice model. Training mixed in background audio from AudioSet, the Free Music Archive and MIT's room impulse responses, and microWakeWord's negative datasets, which carry a mix of licences, some non-commercial. The model is therefore for **non-commercial personal use**, like the voice clips. `tools/wake` rebuilds it.
+
 ## Fonts (through U8g2)
 
 | Font | Used for | Copyright | License | Full text |

@@ -25,6 +25,7 @@ bool ready = false;
 uint8_t volume = 70;
 TaskHandle_t task = nullptr;
 volatile bool busy = false;
+volatile bool micOn = false;
 speech::Sentence pending;
 
 // DAC volume (register 0x32, 0.5 dB steps, 0xBF = 0 dB): 100% is 0 dB, each percent 0.3 dB less (1% = -30 dB).
@@ -66,6 +67,9 @@ bool codecInit() {
     write(0x13, 0x10);  // output to the headphone/amp driver
     write(0x1C, 0x6A);  // ADC: equaliser bypass, DC offset removed
     write(0x37, 0x08);  // DAC equaliser bypass
+    write(0x14, 0x1A);  // analog microphone in, PGA on
+    write(0x16, 0x07);  // microphone gain 42 dB
+    write(0x17, 0x00);  // ADC muted until the microphone is turned on
     return true;
 }
 
@@ -134,7 +138,7 @@ bool begin() {
     if (memcmp(voice_bin_start, "GDV1", 4) != 0) return false;
 
     i2s_config_t cfg = {};
-    cfg.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX);
+    cfg.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX | I2S_MODE_RX);
     cfg.sample_rate = RATE;
     cfg.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
     cfg.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT;
@@ -151,12 +155,13 @@ bool begin() {
     pins.bck_io_num = PIN_BCLK;
     pins.ws_io_num = PIN_WS;
     pins.data_out_num = PIN_DOUT;
-    pins.data_in_num = I2S_PIN_NO_CHANGE;
+    pins.data_in_num = PIN_DIN;
     if (i2s_set_pin(PORT, &pins) != ESP_OK) return false;
     delay(10);  // MCLK running before the codec is set up
 
     if (!codecInit()) return false;
     write(0x32, volumeReg(volume));
+    write(0x17, micOn ? 0xBF : 0x00);
     xTaskCreatePinnedToCore(player, "voice", 4096, nullptr, 2, &task, 0);
     ready = true;
     return true;
@@ -176,5 +181,17 @@ bool say(const speech::Sentence& s) {
 }
 
 bool speaking() { return busy; }
+
+void setMic(bool on) {
+    micOn = on;
+    if (ready) write(0x17, on ? 0xBF : 0x00);  // ADC volume 0 dB, or muted
+}
+
+size_t readMic(int16_t* stereo, size_t frames, uint32_t waitMs) {
+    if (!ready || !micOn) return 0;
+    size_t got = 0;
+    i2s_read(PORT, stereo, frames * 4, &got, pdMS_TO_TICKS(waitMs));
+    return got / 4;
+}
 
 }  // namespace audio

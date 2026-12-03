@@ -20,6 +20,8 @@ Sound alerts are planned (the urgent low and urgent high settings are reserved f
 
 Tapping the clock reads out the same data the screen shows, with the same delays. A spoken number is no fresher than the screen. The display says when a reading is old, and it does not read out a value more than an hour old. The voice clips were made with a speech synthesiser and each one was checked automatically by speech recognition. A clip could still sound unclear, so if a number sounds wrong, look at the screen and at the CGM app.
 
+"Hey Gluroo" can fail to hear you, especially with background noise, and can occasionally answer something that only sounds like it. It is a convenience, not a way to get help.
+
 ## The data can be late, missing or wrong
 
 The data passes through several links before it reaches the screen:
@@ -68,6 +70,7 @@ Use them to understand timing, such as why a pre-bolus helps, not to choose a do
 - The setup hotspot is protected by the password shown on the screen while it is open. Anyone who can see the screen can join it.
 - Data is fetched from Gluroo over HTTPS, with the server's certificate checked.
 - The display sends nothing anywhere except requests to Gluroo, and time requests to `pool.ntp.org` and `time.google.com`.
+- The microphone is off unless you turn it on. When it is on, the wake word is detected on the display; no sound is recorded, kept or sent.
 
 ## If something looks wrong
 

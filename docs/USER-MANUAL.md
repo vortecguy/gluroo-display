@@ -74,6 +74,15 @@ Speech follows the same rules as the screen, so old data never sounds current:
 
 Set the loudness with **Speaker volume** on the settings page: 100 is the loudest, each step down is a little quieter, and 0 turns speech off. The words are recorded clips stored in the firmware, joined into sentences, so the display needs no internet to speak.
 
+### "Hey Gluroo"
+
+With **Microphone** turned on in the settings, say **"Hey Gluroo"** and the display answers as if you had tapped the clock. A small microphone shows left of the clock while it listens, and turns green when it hears you.
+
+- The microphone is **off** until you turn it on.
+- The wake word is recognised on the display itself. Sound is never recorded, stored or sent anywhere: it goes straight into the detector and is dropped.
+- It does not listen while it is talking, so its own voice can't set it off.
+- Like any wake word, it can miss you in a noisy room or now and then react to something that sounds similar. Speak towards the display from a few metres at most.
+
 <p>
 <img src="screens/12h.png" width="400" alt="12-hour graph">
 <img src="screens/24h.png" width="400" alt="24-hour graph">
@@ -158,6 +167,7 @@ Open the settings page from a phone or computer on the same WiFi: double tap the
 | Return to now after | Seconds before a look-back returns to now by itself (10–3600). | 60 |
 | Show BG as stale after | Minutes before the value is marked stale (6–60). | 15 |
 | Speaker volume | Loudness when tapping the clock reads out the BG, 0–100. 100 is the loudest, 0 is silent. | 90 |
+| Microphone | 1 to listen for "Hey Gluroo". Heard on the display only, never recorded or sent. | 0 (off) |
 | Turn the picture upside down | 1 for the other landscape orientation. | 0 |
 
 WiFi is changed from the setup hotspot: hold the screen for 6 seconds, or use **Configure WiFi** on the settings page.
