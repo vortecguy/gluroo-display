@@ -17,3 +17,11 @@ build/preview: preview.cpp $(ROOT)/src/Render.cpp $(ROOT)/src/Render.h $(ROOT)/s
 
 build:
 	mkdir -p build
+
+# Spoken answers as WAV files (needs src/voice/voice.bin from tools/voice/make_voice.py).
+.PHONY: speech
+speech: build/speech
+	./build/speech
+
+build/speech: speech.cpp $(ROOT)/src/Speech.h $(ROOT)/src/Adpcm.h $(ROOT)/src/VoiceClips.h $(ROOT)/src/voice/voice.bin | build
+	$(CXX) -std=c++17 -O1 -Wall -Istubs -I$(ROOT)/src speech.cpp -o $@

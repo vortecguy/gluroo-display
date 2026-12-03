@@ -42,6 +42,7 @@ void Config::load() {
     showCarbs = p.getBool("scarb", showCarbs);
     showInsulin = p.getBool("sins", showInsulin);
     historyIdleSec = p.getUShort("histidle", historyIdleSec);
+    volume = p.getUChar("spkvol", volume);  // early test builds kept "vol" on a quieter scale
     p.end();
 }
 
@@ -78,5 +79,6 @@ void Config::save() const {
     p.putBool("scarb", showCarbs);
     p.putBool("sins", showInsulin);
     p.putUShort("histidle", historyIdleSec);
+    p.putUChar("spkvol", volume);
     p.end();
 }

@@ -12,9 +12,13 @@ Please read this before you rely on Gluroo Display for anything.
 
 ## It has no alarms
 
-The display shows; it does not alert. It makes **no sound** and gives **no warning** for lows, highs or lost data. If nobody is looking at it, it does nothing.
+The display shows; it does not alert. It gives **no warning** for lows, highs or lost data. It only speaks when someone taps the clock. If nobody is looking at it, it does nothing.
 
 Sound alerts are planned (the urgent low and urgent high settings are reserved for them). Even then, treat them as an extra, never as the alarm someone depends on.
+
+## Speech
+
+Tapping the clock reads out the same data the screen shows, with the same delays. A spoken number is no fresher than the screen. The display says when a reading is old, and it does not read out a value more than an hour old. The voice clips were made with a speech synthesiser and each one was checked automatically by speech recognition. A clip could still sound unclear, so if a number sounds wrong, look at the screen and at the CGM app.
 
 ## The data can be late, missing or wrong
 

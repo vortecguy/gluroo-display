@@ -34,6 +34,7 @@ struct Config {
     bool showCarbs = true;         // carb bell on the graph (tap AC)
     bool showInsulin = true;       // insulin bell on the graph (tap IOB)
     uint16_t historyIdleSec = 60;  // looking back returns to now after this long untouched
+    uint8_t volume = 90;           // speaker, percent; 0 = silent
 
     bool hasSource() const { return url.length() > 0; }
     void load();

@@ -12,6 +12,10 @@ Gluroo Display's own code is MIT licensed (see [LICENSE](LICENSE)). The firmware
 | [ArduinoJson](https://arduinojson.org/) | 7.4.3 | © 2014-2026 Benoit Blanchon | MIT | [ArduinoJson.txt](LICENSES/ArduinoJson.txt) |
 | [WiFiManager](https://github.com/tzapu/WiFiManager) | 2.0.17 | © 2015 tzapu | MIT | [WiFiManager.txt](LICENSES/WiFiManager.txt) |
 
+## Voice
+
+The spoken clips in `src/voice/voice.bin` were synthesised with [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) (k2-fsa) through [VoiceStudio](https://github.com/debpalash/VoiceStudio), as a designed voice (no real person's voice was cloned). OmniVoice's code is Apache 2.0, but its trained model is licensed **CC BY-NC 4.0** because of its training data. The clips are therefore offered for **non-commercial use only**, like the rest of this project. Generating them again with another synthesiser (`tools/voice/make_voice.py`) removes that restriction. The clips were checked with [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT) and OpenAI's Whisper small.en model (MIT); neither is part of the firmware.
+
 ## Fonts (through U8g2)
 
 | Font | Used for | Copyright | License | Full text |
@@ -33,6 +37,8 @@ The Arduino core is under the LGPL. Gluroo Display's complete source and build c
 ## Hardware reference
 
 The ST77922 panel start-up sequence in `src/Panel.cpp` and the touch controller's register map in `src/Touch.cpp` follow Freenove's FNK0104N driver in [Freenove_ESP32_S3_Display](https://github.com/Freenove/Freenove_ESP32_S3_Display) (Libraries/FNK0104N/TFT_eSPI), © Freenove Creative Technology Co., Ltd., released under the [Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License](http://creativecommons.org/licenses/by-nc-sa/3.0/). The transfer, drawing and touch-handling code is Gluroo Display's own.
+
+The ES8311 audio codec set-up in `src/Audio.cpp` follows Espressif's es8311 driver (© 2015-2022 Espressif Systems (Shanghai) Co., Ltd., Apache 2.0, [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)); the board's audio pins come from Freenove's FNK0104N examples.
 
 ## Certificates
 

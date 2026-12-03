@@ -12,6 +12,7 @@ This guide takes a new Freenove FNK0104N from the box to showing your Gluroo dat
 | **Cable** | A USB-C cable that carries data (some charging cables don't). |
 | **Computer** | Mac, Windows or Linux, with Chrome or Edge for the browser flasher. |
 | **Power** | Any USB power supply afterwards (a phone charger is fine). |
+| **Speaker** (optional) | A small 8 Ω, 1–3 W speaker with a 2-pin plug for the SPEAKER socket, to hear the BG read out. |
 | **WiFi** | A 2.4 GHz network. The display cannot join 5 GHz-only networks. |
 | **Gluroo** | Gluroo set up for the person you follow, with **Global Connect** turned on. |
 
@@ -85,13 +86,14 @@ Once it is on your WiFi, the display shows its own address:
 4. Check the targets and time zone, and enter your insulin settings if you want the estimate and the insulin curve (see [Settings](USER-MANUAL.md#settings)).
 5. Tap **Save**.
 
-Within a minute the display shows your data. The settings page stays at the same address. To find the address later, **tap the clock**: the address shows under it for a minute.
+Within a minute the display shows your data. The settings page stays at the same address. To find the address later, **double tap the clock**: the address shows under it for a minute.
 
 <img src="screens/address.png" width="480" alt="The settings address shown under the clock">
 
 ## 5. Place it
 
-- Put it where it can be seen but not where it is your only way of knowing: it has **no alarm and no sound**.
+- Put it where it can be seen but not where it is your only way of knowing: it has **no alarm**.
+- To hear the BG when you tap the clock, plug a small speaker (8 Ω, 1–3 W) into the **SPEAKER** socket on the back.
 - Keep it within good WiFi range. When WiFi drops it shows "Connecting to WiFi" and keeps retrying.
 - To use it upside down (cable on the other side), set **Turn the picture upside down** to 1 on the settings page.
 
@@ -114,4 +116,4 @@ Flash the new release the same way as in step 2. WiFi and Gluroo settings are ke
 | **cannot reach Gluroo** | The internet or Gluroo is down. It retries every minute. |
 | A small **orange dot** top right | The last data fetch failed; the data shown is from earlier. |
 | **NO NEW BG** | Gluroo has no new reading, often because the phone is away from the pump or sensor. See the [user manual](USER-MANUAL.md#how-it-shows-old-data). |
-| Settings page won't open | Use the IP address, not `.local`, and make sure you are on the same WiFi. Tap the clock to see the address. |
+| Settings page won't open | Use the IP address, not `.local`, and make sure you are on the same WiFi. Double tap the clock to see the address. |

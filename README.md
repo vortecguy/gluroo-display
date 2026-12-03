@@ -15,7 +15,7 @@ Open-source firmware that turns the **Freenove FNK0104N** 3.5" ESP32-S3 touch di
 
 - **The latest reading** in its range colour (green in range, orange high, red low), its trend arrow, the change since the last reading, and its age.
 - **Active carbs (AC) and insulin on board (IOB)** in a pill at the top, and an **estimated BG** once both have run out.
-- **The clock and the current basal rate.**
+- **The clock and the current basal rate.** Tap the clock and, with a speaker plugged in, it says the BG and insulin on board out loud.
 - **A graph** of the last 6, 12 or 24 hours: readings, your target range, delivered and scheduled basal, boluses and carbs, and two curves for carbs being absorbed and insulin acting, carried 2 hours into the future.
 - **Old data is never shown as new.** At 10 minutes the age turns orange; at 15 the value is crossed out and "NO NEW BG" appears; at 60 the number is hidden. Gluroo re-posts the last value with fresh timestamps while the phone is away from the pump; the display recognises those re-posts and ignores them.
 
@@ -27,7 +27,8 @@ It is all driven by touch:
 |---|---|
 | The BG value | Large-number view (tap again for the graph) |
 | AC or IOB | Hides or shows that curve on the graph |
-| The clock | Shows the settings address for a minute |
+| The clock | Says the BG and insulin on board out loud |
+| Double tap the clock | Shows the settings address for a minute |
 | The graph | 6 h → 12 h → 24 h |
 | Swipe right / left on the graph | Earlier / later data; **NOW** returns to the latest |
 | Hold 6 seconds | Opens the setup hotspot |
@@ -38,6 +39,7 @@ The [user manual](docs/USER-MANUAL.md) explains every part of the screen.
 
 - A **Freenove FNK0104N** (ESP32-S3, 16 MB flash, 8 MB PSRAM, 3.5" 320×480 ST77922 touch screen), [on Amazon](https://a.co/d/03o7vps7). Other FNK0104 variants use different screens and will not work as is.
 - A USB-C data cable and a computer (Mac, Windows or Linux) for the one-time install, then any USB power supply.
+- Optional: a small speaker (8 Ω, 1–3 W, 2-pin plug) in the board's SPEAKER socket, to hear the BG.
 - **Gluroo** with **Global Connect** turned on: its Nightscout URL and access token.
 - 2.4 GHz WiFi.
 

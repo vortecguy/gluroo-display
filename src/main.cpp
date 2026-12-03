@@ -15,6 +15,7 @@
 #include <WiFiManager.h>
 #include <time.h>
 
+#include "Audio.h"
 #include "Config.h"
 #include "Gluroo.h"
 #include "Panel.h"
@@ -65,7 +66,9 @@ ReadingBuffer* histReadings = nullptr;
 TreatmentBuffer* histTreatments = nullptr;
 BasalBuffer* histBasals = nullptr;
 uint32_t lastTouchMs = 0;
-uint32_t infoUntilMs = 0;  // the settings address shows under the clock until then (tap the clock)
+uint32_t infoUntilMs = 0;  // the settings address shows under the clock until then (double tap the clock)
+uint32_t clockTapMs = 0;   // a first tap on the clock, waiting to see if a second one follows
+constexpr uint32_t DOUBLE_TAP_MS = 400;
 String infoLine1;
 
 constexpr uint32_t RETRY_MS = 60 * 1000UL;
@@ -81,7 +84,7 @@ int64_t windowSeconds() { return (int64_t)config.graphHours * 3600; }
 
 // Settings fields on the "Setup" page.
 char bufUrl[200], bufLow[6], bufHigh[6], bufUlow[6], bufUhigh[6], bufTz[48], bufH24[3], bufBright[5], bufNight[5],
-    bufNStart[4], bufNEnd[4], bufFlip[3], bufTreat[3], bufIob[5], bufMmol[3], bufIsf[5], bufCr[5], bufCarbMin[5], bufStale[4], bufCPeak[5], bufIDia[5], bufIPeak[5], bufSched[96], bufFuture[3], bufHistIdle[6];
+    bufNStart[4], bufNEnd[4], bufFlip[3], bufTreat[3], bufIob[5], bufMmol[3], bufIsf[5], bufCr[5], bufCarbMin[5], bufStale[4], bufCPeak[5], bufIDia[5], bufIPeak[5], bufSched[96], bufFuture[3], bufHistIdle[6], bufVol[5];
 uint16_t schedSlots[48];  // scheduled basal per local half hour, u/hr x 100
 WiFiManagerParameter pIntro("<p>Gluroo app &rarr; Settings &rarr; Global Connect &rarr; Nightscout: copy the URL and "
                             "the access token.</p>");
@@ -111,6 +114,7 @@ WiFiManagerParameter pSched("sched", "Scheduled basal, local time (e.g. 0:00=2.2
 WiFiManagerParameter pFuture("future", "Graph shows the next 2 hours of carbs and insulin (1 = yes)", "", 1);
 WiFiManagerParameter pHistIdle("histidle", "After swiping back to older data, return to now after (seconds)", "", 4);
 WiFiManagerParameter pStale("stale", "Show BG as stale (NO NEW BG) after this many minutes", "", 2);
+WiFiManagerParameter pVol("vol", "Speaker volume % (0 = silent). Tap the clock to hear the BG and insulin", "", 3);
 WiFiManagerParameter pFlip("flip", "Turn the picture upside down (1 = yes)", "", 1);
 
 // "0:00=2.2,6:30=1.8,12:00=2.2" -> 48 half-hour slots (u/hr x 100). False when nothing parses.
@@ -197,6 +201,8 @@ void fillParams() {
     num(bufFuture, sizeof bufFuture, config.futureStrip);
     num(bufHistIdle, sizeof bufHistIdle, config.historyIdleSec);
     pHistIdle.setValue(bufHistIdle, 4);
+    num(bufVol, sizeof bufVol, config.volume);
+    pVol.setValue(bufVol, 3);
     snprintf(bufSched, sizeof bufSched, "%s", config.basalSchedule.c_str());
     pCPeak.setValue(bufCPeak, 4);
     pIDia.setValue(bufIDia, 4);
@@ -266,6 +272,8 @@ void onSaveParams() {
     }
     config.staleMinutes = clampInt(pStale.getValue(), 6, 60, config.staleMinutes);
     config.historyIdleSec = clampInt(pHistIdle.getValue(), 10, 3600, config.historyIdleSec);
+    config.volume = clampInt(pVol.getValue(), 0, 100, config.volume);
+    audio::setVolume(config.volume);
     config.isf = clampInt(pIsf.getValue(), 0, 400, config.isf);
     config.carbRatio = clampInt(pCr.getValue(), 1, 150, config.carbRatio);
     config.carbMinutes = clampInt(pCarbMin.getValue(), 60, 480, config.carbMinutes);
@@ -421,9 +429,14 @@ void onTap(int16_t x, int16_t y) {
             dirty = true;
             return;
         }
-        if (h.clock.contains(x, y)) {  // show the settings address for a minute (tap again to hide)
-            infoUntilMs = infoUntilMs ? 0 : millis() + 60000UL;
-            dirty = true;
+        if (h.clock.contains(x, y)) {  // one tap speaks; a double tap shows the settings address for a minute
+            if (clockTapMs != 0 && millis() - clockTapMs < DOUBLE_TAP_MS) {
+                clockTapMs = 0;
+                infoUntilMs = infoUntilMs ? 0 : millis() + 60000UL;
+                dirty = true;
+            } else {
+                clockTapMs = millis();
+            }
             return;
         }
         if (h.carbs.contains(x, y)) {
@@ -615,6 +628,8 @@ void setup() {
     Serial.printf("[touch] %s\n", touch::begin() ? "ok" : "not answering");
 
     config.load();
+    audio::setVolume(config.volume);
+    Serial.printf("[audio] %s\n", audio::begin() ? "ok" : "codec not answering");
     // ~20 KB together: in PSRAM (allocations this size go there).
     histReadings = new ReadingBuffer;
     histTreatments = new TreatmentBuffer;
@@ -640,7 +655,7 @@ void setup() {
     WiFi.setHostname("gluroo-display");
     fillParams();
     for (WiFiManagerParameter* p : {&pIntro, &pUrl, &pToken, &pLow, &pHigh, &pUlow, &pUhigh, &pMmol, &pTz, &pH24, &pBright,
-                                    &pNight, &pNStart, &pNEnd, &pTreat, &pIob, &pIsf, &pCr, &pCarbMin, &pCPeak, &pIDia, &pIPeak, &pSched, &pFuture, &pHistIdle, &pStale, &pFlip}) {
+                                    &pNight, &pNStart, &pNEnd, &pTreat, &pIob, &pIsf, &pCr, &pCarbMin, &pCPeak, &pIDia, &pIPeak, &pSched, &pFuture, &pHistIdle, &pStale, &pVol, &pFlip}) {
         wm.addParameter(p);
     }
     const char* menu[] = {"wifi", "param", "info", "restart"};
@@ -672,6 +687,29 @@ void keepWifi() {
     WiFi.begin();
 }
 
+// Tapping the clock: the latest BG and insulin on board, by the same rules as the screen.
+void speakNow() {
+    speech::Facts f;
+    f.haveReading = !readings.empty() && clockSet();
+    if (f.haveReading) {
+        const Reading& r = readings.latest();
+        f.mgdl = r.mgdl;
+        f.trend = r.trend;
+        const int64_t age = utcNow() - r.epoch;
+        f.ageMinutes = age < 0 ? 0 : (int)(age / 60);
+    }
+    f.staleMinutes = config.staleMinutes;
+    f.units = config.units;
+    f.fetchProblem = haveResult && lastResult != gluroo::Result::Ok;
+    f.haveIob = config.treatments && onBoardIob != gluroo::NO_VALUE;
+    f.iobStale = f.haveIob && millis() - onBoardMs > 10 * 60 * 1000UL;
+    f.iobCenti = onBoardIob;
+    const speech::Sentence s = speech::bgAndInsulin(f);
+    const bool ok = audio::say(s);
+    Serial.printf("[voice] %s: %u clips (BG %d, %d min old, IOB %d)\n", ok ? "speaking" : "not speaking",
+                  (unsigned)s.count, f.mgdl, f.ageMinutes, f.iobCenti);
+}
+
 void loop() {
     wm.process();
     // The hotspot opened only because a join was slow: once the saved network is up, close it.
@@ -685,6 +723,10 @@ void loop() {
     if (!online && WiFi.status() == WL_CONNECTED && !wm.getConfigPortalActive()) onConnected();
     if (online && WiFi.status() != WL_CONNECTED) dirty = true;
     handleTouch();
+    if (clockTapMs != 0 && millis() - clockTapMs >= DOUBLE_TAP_MS) {
+        clockTapMs = 0;
+        speakNow();
+    }
 
     const bool clockOk = clockSet();
     if (online && clockOk && config.hasSource() && !tokenRejected && WiFi.status() == WL_CONNECTED &&

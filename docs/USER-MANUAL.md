@@ -20,7 +20,7 @@ Gluroo Display shows the data Gluroo receives about the person you follow: gluco
 |---|---|---|
 | 1 | **Latest BG and trend arrow** | The latest reading in its range colour: **green** in your target range, **orange** above it, **red** below it. The arrow is the trend Gluroo reports; two arrows mean a fast change. `LOW` or `HIGH` means the sensor reported a value outside its range. |
 | 2 | **AC \| IOB** | **AC**, active carbs: grams of carbs still being absorbed, from the display's own carb model. **IOB**, insulin on board: Gluroo's own figure. Gray when the data behind them is old. Tap either half to hide or show its curve on the graph. |
-| 3 | **Clock** | Local time from the internet. Tap it to show the settings address. |
+| 3 | **Clock** | Local time from the internet. Tap it to hear the BG and insulin; double tap it to show the settings address. |
 | 4 | **Estimated BG** | Where BG may end up once today's active carbs and insulin have finished, and when ("by 5:20p"). It is a rough sum (see [below](#the-graphs-curves-and-the-estimate)), not a forecast. Hidden when your correction factor is not set or the data is old. |
 | 5 | **Change and age** | The change since the previous reading (`+6`) and how long ago the latest reading was taken (`2m`). The age turns orange after 10 minutes. |
 | 6 | **Basal** (graph) | The basal rate the pump delivered, as a solid step line, and your scheduled basal, dashed (if you entered your schedule in the settings). |
@@ -45,7 +45,8 @@ A small **orange dot** in the top right corner means the last attempt to fetch d
 | **Tap the BG value** | Switches to the [large-number view](#the-large-number-view). Tap anywhere to come back. |
 | **Tap AC** | Hides or shows the carb curve on the graph. A hidden curve's half of the pill is drawn as an outline. |
 | **Tap IOB** | Hides or shows the insulin curve. |
-| **Tap the clock** | Shows the settings address under the clock for a minute (tap again to hide it). |
+| **Tap the clock** | Says the BG and insulin on board out loud ([Speech](#speech)). |
+| **Double tap the clock** | Shows the settings address under the clock for a minute (double tap again to hide it). |
 | **Tap the graph** | Graph length: 6 h → 12 h → 24 h → 6 h. |
 | **Swipe right on the graph** | Shows the hours before this window ([Looking back](#looking-back)). |
 | **Swipe left on the graph** | Moves forward again, up to now. |
@@ -54,6 +55,24 @@ A small **orange dot** in the top right corner means the last attempt to fetch d
 The display remembers the graph length and which curves are shown, even after a power cut.
 
 If the screen is dimmed to off at night, the first touch only lights it for 15 seconds.
+
+## Speech
+
+With a speaker plugged into the board's **SPEAKER** socket, tapping the clock reads out the latest data in a calm British voice:
+
+> "Blood sugar one hundred and fifty-eight, rising slowly. Three minutes ago. Four point one units of insulin on board."
+
+Speech follows the same rules as the screen, so old data never sounds current:
+
+| When | It says |
+|---|---|
+| The reading is newer than the stale limit | The value, its trend and its age. |
+| Older than the stale limit (default 15 min) | "No new reading for 40 minutes. The last blood sugar was 158." |
+| Older than an hour | "No new reading for over an hour." The value isn't read out, just as it isn't shown. |
+| Gluroo can't be reached and the reading is stale | Adds "I can't reach Gluroo right now." |
+| Gluroo's IOB is more than 10 minutes old | "The insulin figure is out of date." |
+
+Set the loudness with **Speaker volume** on the settings page: 100 is the loudest, each step down is a little quieter, and 0 turns speech off. The words are recorded clips stored in the firmware, joined into sentences, so the display needs no internet to speak.
 
 <p>
 <img src="screens/12h.png" width="400" alt="12-hour graph">
@@ -113,7 +132,7 @@ These are calculated by the display from the boluses, carbs and basal rates in G
 
 ## Settings
 
-Open the settings page from a phone or computer on the same WiFi: tap the clock to see the address, open it, and tap **Setup**. Save applies the changes at once.
+Open the settings page from a phone or computer on the same WiFi: double tap the clock to see the address, open it, and tap **Setup**. Save applies the changes at once.
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -138,6 +157,7 @@ Open the settings page from a phone or computer on the same WiFi: tap the clock 
 | Graph shows the next 2 hours | 0 ends the graph at now. | 1 |
 | Return to now after | Seconds before a look-back returns to now by itself (10–3600). | 60 |
 | Show BG as stale after | Minutes before the value is marked stale (6–60). | 15 |
+| Speaker volume | Loudness when tapping the clock reads out the BG, 0–100. 100 is the loudest, 0 is silent. | 90 |
 | Turn the picture upside down | 1 for the other landscape orientation. | 0 |
 
 WiFi is changed from the setup hotspot: hold the screen for 6 seconds, or use **Configure WiFi** on the settings page.
