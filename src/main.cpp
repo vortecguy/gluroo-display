@@ -113,6 +113,11 @@ WiFiManagerParameter pIDia("idia", "Insulin bell on the graph: action time (minu
 WiFiManagerParameter pIPeak("ipeak", "Insulin bell: peak (minutes)", "", 4);
 WiFiManagerParameter pSched("sched", "Scheduled basal, local time (e.g. 0:00=2.2,6:30=1.8,12:00=2.2)", "", sizeof bufSched - 1);
 WiFiManagerParameter pFuture("future", "Graph shows the next 2 hours of carbs and insulin (1 = yes)", "", 1);
+WiFiManagerParameter pForecastWarn(
+    "<p style='border:2px solid #c00;background:#fee;color:#600;padding:6px'><b>&#9888; Forecast warning:</b> the "
+    "forecast depends 100% on every carb you eat being logged in Gluroo. Carbs eaten but not logged (snacks, drinks, "
+    "low treatments) are invisible to it, so it shows a <b>false downward trend every time</b>, and est. is just as "
+    "low. If you don't log carbs reliably, set this to 0.</p>");
 WiFiManagerParameter pForecast("forecast", "Forecast BG line over the next 2 hours from carbs minus insulin (1 = yes)", "", 1);
 WiFiManagerParameter pHistIdle("histidle", "After swiping back to older data, return to now after (seconds)", "", 4);
 WiFiManagerParameter pStale("stale", "Show BG as stale (NO NEW BG) after this many minutes", "", 2);
@@ -679,7 +684,7 @@ void setup() {
     WiFi.setHostname("gluroo-display");
     fillParams();
     for (WiFiManagerParameter* p : {&pIntro, &pUrl, &pToken, &pLow, &pHigh, &pUlow, &pUhigh, &pMmol, &pTz, &pH24, &pBright,
-                                    &pNight, &pNStart, &pNEnd, &pTreat, &pIob, &pIsf, &pCr, &pCarbMin, &pCPeak, &pIDia, &pIPeak, &pSched, &pFuture, &pForecast, &pHistIdle, &pStale, &pVol, &pMic, &pFlip}) {
+                                    &pNight, &pNStart, &pNEnd, &pTreat, &pIob, &pIsf, &pCr, &pCarbMin, &pCPeak, &pIDia, &pIPeak, &pSched, &pFuture, &pForecastWarn, &pForecast, &pHistIdle, &pStale, &pVol, &pMic, &pFlip}) {
         wm.addParameter(p);
     }
     const char* menu[] = {"wifi", "param", "info", "restart"};

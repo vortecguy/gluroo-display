@@ -152,6 +152,9 @@ These are calculated by the display from the boluses, carbs and basal rates in G
 
 The line to the right of **now** is where BG may go over the next 2 hours if nothing but the carbs and insulin on the graph act on it.
 
+> [!WARNING]
+> **The forecast is only as good as the carbs you log.** It depends 100% on every carb you eat being entered in Gluroo (or your pump). Carbs eaten but not logged are invisible to it: it sees only the insulin, so **it will show a false downward trend, every time**, and the "est." figure will be just as low. This includes snacks, drinks, and glucose tabs or juice taken to treat a low. Logging carbs you then don't eat does the opposite and shows a false rise. If you don't log carbs reliably, turn the forecast off with the **Forecast BG line** setting.
+
 <table>
 <tr>
 <td width="50%"><img src="screens/forecast.png" alt="A late bolus: the hot pink gap pushes the forecast up toward 180, then it settles back to 157"></td>

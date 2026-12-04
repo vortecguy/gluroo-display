@@ -49,6 +49,7 @@ Active carbs (AC), the carb and insulin curves, the hot-pink gap, the **forecast
 - The insulin curve is a generic shape from the action time and peak you enter.
 - They rely on the settings you enter (correction factor, carb ratio, basal schedule). Wrong settings give wrong figures.
 - The forecast and the estimate ignore the current trend, exercise, illness, stress, hormones, alcohol, site problems and everything else that changes BG.
+- **The forecast depends 100% on logged carbs.** Carbs you eat but don't log (snacks, drinks, low treatments) are invisible to it, so it sees only the insulin and **shows a false downward trend every time**, with an "est." just as low. Carbs logged but not eaten show a false rise. If carbs aren't logged reliably, turn the forecast off.
 - The forecast only counts the boluses and carbs Gluroo has received. Pump data often arrives late, so a recent bolus can be missing and the line will run too high.
 - A forecast is not a reading. It can look like data, but nothing in it was measured.
 - They differ from Gluroo's and the pump's own numbers, sometimes a lot.

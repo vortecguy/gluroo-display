@@ -45,6 +45,9 @@ Open-source firmware that turns the **Freenove FNK0104N** 3.5" ESP32-S3 touch di
 </tr>
 </table>
 
+> [!WARNING]
+> **The forecast is only as good as the carbs you log.** It depends 100% on every carb you eat being entered in Gluroo (or your pump). Carbs eaten but not logged are invisible to it: it sees only the insulin, so **it will show a false downward trend, every time**, and the "est." figure will be just as low. This includes snacks, drinks, and glucose tabs or juice taken to treat a low. Logging carbs you then don't eat does the opposite and shows a false rise. If you don't log carbs reliably, turn the forecast off with the **Forecast BG line** setting.
+
 The line is the running sum of the two curves under it, so it never disagrees with what the graph shows, and the "est." figure in the header is where it ends up. It is a simple model with no trend, exercise or illness in it; the [user manual](docs/USER-MANUAL.md#the-forecast) explains it and its limits. Turn it off with the **Forecast BG line** setting.
 
 ### Hear it, or just ask
