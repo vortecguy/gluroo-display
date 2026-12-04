@@ -36,6 +36,7 @@ void Config::load() {
     insulinPeakMin = p.getUShort("ipeak", insulinPeakMin);
     basalSchedule = p.getString("sched", basalSchedule);
     futureStrip = p.getBool("future", futureStrip);
+    forecast = p.getBool("forecast", forecast);
     view = p.getUChar("view", view);
     graphHours = p.getUChar("ghours", graphHours);
     if (graphHours != 6 && graphHours != 12 && graphHours != 24) graphHours = 6;
@@ -75,6 +76,7 @@ void Config::save() const {
     p.putUShort("ipeak", insulinPeakMin);
     p.putString("sched", basalSchedule);
     p.putBool("future", futureStrip);
+    p.putBool("forecast", forecast);
     p.putUChar("view", view);
     p.putUChar("ghours", graphHours);
     p.putBool("scarb", showCarbs);

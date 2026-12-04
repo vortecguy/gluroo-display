@@ -170,6 +170,56 @@ static void renderDocs() {
     render("doc_mic_listening", x);
     x.mic = Mic::Heard;
     render("doc_mic_heard", x);
+    {
+        // Forecast mockups (not doc_ screens): BG + carbs absorbed - insulin acting, over the 2 h strip.
+        ScreenState fc = d;
+        fc.predictCurve = true;
+        render("50_forecast_doc_main", fc);
+        static TreatmentBuffer meal;
+        meal = tb;
+        Treatment m;
+        m.epoch = NOW - 10 * 60;
+        m.insulinCenti = 600;
+        m.carbs = 60;
+        meal.add(m);
+        fc.treatments = &meal;
+        fc.iobCenti = 410 + 600;
+        render("52_forecast_meal_just_bolused", fc);
+        fc.netBell = true;
+        render("55_net_bell_meal_just_bolused", fc);
+        fc.treatments = &tb;
+        fc.iobCenti = 410;
+        render("53_net_bell_doc_main", fc);
+        // Late bolus: 60 g at 90 min ago, 6 u only 30 min ago. Carbs run ahead, then insulin catches up.
+        static TreatmentBuffer late;
+        late = tb;
+        Treatment c;
+        c.epoch = NOW - 90 * 60;
+        c.carbs = 60;
+        late.add(c);
+        Treatment b;
+        b.epoch = NOW - 30 * 60;
+        b.insulinCenti = 600;
+        late.add(b);
+        fc.treatments = &late;
+        fc.iobCenti = 760;
+        render("56_net_bell_late_bolus", fc);
+        fc.iobCenti = 990;  // too much insulin on board: the forecast dips under the low limit
+        render("57_net_bell_heading_low", fc);
+        fc.netBell = false;  // the original pink and blue bells, with the forecast line
+        render("59_bells_heading_low", fc);
+        // Late bolus sized for the carbs still to absorb (about 60% of 60 g is left after 90 min): 3.5 u.
+        static TreatmentBuffer late2;
+        late2 = tb;
+        late2.add(c);
+        Treatment b2;
+        b2.epoch = NOW - 30 * 60;
+        b2.insulinCenti = 350;
+        late2.add(b2);
+        fc.treatments = &late2;
+        fc.iobCenti = 410 + 330;
+        render("58_bells_late_bolus", fc);
+    }
 
     // Getting old: 12 minutes (age turns orange), 23 minutes (stale), 75 minutes (value hidden).
     for (int age : {12, 23, 75}) {
@@ -245,6 +295,12 @@ int main() {
     s.isf = 35;
     s.carbRatio = 5;
     render("01_gluroo_graph", s);
+    s.predictCurve = true;
+    render("51_forecast_afternoon", s);
+    s.netBell = true;
+    render("54_net_bell_afternoon", s);
+    s.netBell = false;
+    s.predictCurve = false;
     s.carbRateCurve = false;
     render("01c_carbs_left_variant", s);
     s.carbRateCurve = true;

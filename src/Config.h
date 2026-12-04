@@ -28,6 +28,7 @@ struct Config {
     // Scheduled basal (local time), for the effective-insulin bell and the dashed line. Pump profile.
     String basalSchedule = "0:00=2.2,6:30=1.8,12:00=2.2,17:00=2.2,22:00=2.1";
     bool futureStrip = true;       // graph continues 2 hours past now for the bells
+    bool forecast = true;          // forecast BG line in the future strip; "est." comes from it
     uint8_t staleMinutes = 15;     // BG older than this is shown as stale ("NO NEW BG")
     uint8_t view = 0;              // last view chosen by tapping
     uint8_t graphHours = 6;        // graph window: 6, 12 or 24 (tap the graph)

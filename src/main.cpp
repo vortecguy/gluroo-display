@@ -85,7 +85,7 @@ int64_t windowSeconds() { return (int64_t)config.graphHours * 3600; }
 
 // Settings fields on the "Setup" page.
 char bufUrl[200], bufLow[6], bufHigh[6], bufUlow[6], bufUhigh[6], bufTz[48], bufH24[3], bufBright[5], bufNight[5],
-    bufNStart[4], bufNEnd[4], bufFlip[3], bufTreat[3], bufIob[5], bufMmol[3], bufIsf[5], bufCr[5], bufCarbMin[5], bufStale[4], bufCPeak[5], bufIDia[5], bufIPeak[5], bufSched[96], bufFuture[3], bufHistIdle[6], bufVol[5], bufMic[3];
+    bufNStart[4], bufNEnd[4], bufFlip[3], bufTreat[3], bufIob[5], bufMmol[3], bufIsf[5], bufCr[5], bufCarbMin[5], bufStale[4], bufCPeak[5], bufIDia[5], bufIPeak[5], bufSched[96], bufFuture[3], bufForecast[3], bufHistIdle[6], bufVol[5], bufMic[3];
 uint16_t schedSlots[48];  // scheduled basal per local half hour, u/hr x 100
 WiFiManagerParameter pIntro("<p>Gluroo app &rarr; Settings &rarr; Global Connect &rarr; Nightscout: copy the URL and "
                             "the access token.</p>");
@@ -113,6 +113,7 @@ WiFiManagerParameter pIDia("idia", "Insulin bell on the graph: action time (minu
 WiFiManagerParameter pIPeak("ipeak", "Insulin bell: peak (minutes)", "", 4);
 WiFiManagerParameter pSched("sched", "Scheduled basal, local time (e.g. 0:00=2.2,6:30=1.8,12:00=2.2)", "", sizeof bufSched - 1);
 WiFiManagerParameter pFuture("future", "Graph shows the next 2 hours of carbs and insulin (1 = yes)", "", 1);
+WiFiManagerParameter pForecast("forecast", "Forecast BG line over the next 2 hours from carbs minus insulin (1 = yes)", "", 1);
 WiFiManagerParameter pHistIdle("histidle", "After swiping back to older data, return to now after (seconds)", "", 4);
 WiFiManagerParameter pStale("stale", "Show BG as stale (NO NEW BG) after this many minutes", "", 2);
 WiFiManagerParameter pMic("mic", "Listen for \"Hey Gluroo\" (1 = on). Heard on the display only, never recorded or sent", "", 1);
@@ -201,6 +202,7 @@ void fillParams() {
     num(bufIDia, sizeof bufIDia, config.insulinDiaMin);
     num(bufIPeak, sizeof bufIPeak, config.insulinPeakMin);
     num(bufFuture, sizeof bufFuture, config.futureStrip);
+    num(bufForecast, sizeof bufForecast, config.forecast);
     num(bufHistIdle, sizeof bufHistIdle, config.historyIdleSec);
     pHistIdle.setValue(bufHistIdle, 4);
     num(bufVol, sizeof bufVol, config.volume);
@@ -212,6 +214,7 @@ void fillParams() {
     pIDia.setValue(bufIDia, 4);
     pIPeak.setValue(bufIPeak, 4);
     pFuture.setValue(bufFuture, 1);
+    pForecast.setValue(bufForecast, 1);
     pSched.setValue(bufSched, sizeof bufSched - 1);
     pStale.setValue(bufStale, 2);
     pIsf.setValue(bufIsf, 4);
@@ -269,6 +272,7 @@ void onSaveParams() {
     config.insulinDiaMin = clampInt(pIDia.getValue(), 120, 480, config.insulinDiaMin);
     config.insulinPeakMin = clampInt(pIPeak.getValue(), 30, config.insulinDiaMin * 2 / 5, config.insulinPeakMin);
     config.futureStrip = clampInt(pFuture.getValue(), 0, 1, config.futureStrip);
+    config.forecast = clampInt(pForecast.getValue(), 0, 1, config.forecast);
     {
         String sc = pSched.getValue();
         sc.trim();
@@ -555,6 +559,7 @@ void buildScreen(bool clockOk, const struct tm& lt) {
     screen.schedCenti = haveSchedule ? schedSlots : nullptr;
     screen.insulinCurve = true;
     screen.futureMinutes = config.futureStrip ? 120 : 0;
+    screen.predictCurve = config.forecast;
     screen.isf = config.isf;
     screen.carbRatio = config.carbRatio;
     screen.haveOnBoard = config.treatments && onBoardIob != gluroo::NO_VALUE;
@@ -674,7 +679,7 @@ void setup() {
     WiFi.setHostname("gluroo-display");
     fillParams();
     for (WiFiManagerParameter* p : {&pIntro, &pUrl, &pToken, &pLow, &pHigh, &pUlow, &pUhigh, &pMmol, &pTz, &pH24, &pBright,
-                                    &pNight, &pNStart, &pNEnd, &pTreat, &pIob, &pIsf, &pCr, &pCarbMin, &pCPeak, &pIDia, &pIPeak, &pSched, &pFuture, &pHistIdle, &pStale, &pVol, &pMic, &pFlip}) {
+                                    &pNight, &pNStart, &pNEnd, &pTreat, &pIob, &pIsf, &pCr, &pCarbMin, &pCPeak, &pIDia, &pIPeak, &pSched, &pFuture, &pForecast, &pHistIdle, &pStale, &pVol, &pMic, &pFlip}) {
         wm.addParameter(p);
     }
     const char* menu[] = {"wifi", "param", "info", "restart"};

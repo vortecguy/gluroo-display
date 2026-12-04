@@ -58,6 +58,8 @@ struct ScreenState {
     int insulinPeakMin = 75;
     const uint16_t* schedCenti = nullptr;  // scheduled basal, 48 half-hour slots (local), u/hr x 100
     int futureMinutes = 120;      // graph continues this far past now for the bells (0 = ends at now)
+    bool predictCurve = false;
+    bool netBell = false;       // graph: one carbs-minus-insulin bell around a zero line instead of two (mockup)  // graph: forecast BG over the future strip from carbs and insulin (mockup)
     bool carbRateCurve = true;  // graph: carb absorption speed (g/hr, bell); false = carbs left (g)
     bool estUnderClock = false;  // estimated BG under the clock (basal moves under the pill)
     int64_t windowSeconds = HISTORY_SECONDS;  // graph span: 6, 12 or 24 hours

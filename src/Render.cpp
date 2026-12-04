@@ -235,8 +235,20 @@ int activeCarbs(const ScreenState& s) {
 
 // BG once the insulin and carbs on board have acted: BG - IOB x CF + AC x CF / CR. False when the
 // factors are not set or the reading is too old to project from.
+float forecastAt(const ScreenState& s, int64_t until);
+float netRate(const ScreenState& s, int64_t t, float iobScale);
+int64_t activeUntil(const ScreenState& s);
+
 bool estimatedBg(const ScreenState& s, int& mgdl) {
     if (s.isf <= 0 || s.carbRatio <= 0 || (s.treatments == nullptr && !s.haveOnBoard)) return false;
+    if (s.predictCurve && s.treatments != nullptr && !s.readings->empty()) {
+        // With the forecast on, "est." is where its curve ends up, so the two always agree.
+        const int64_t until = activeUntil(s);
+        mgdl = (int)lroundf(forecastAt(s, until > s.now ? until : s.now));
+        if (mgdl < 39) mgdl = 39;
+        if (mgdl > 401) mgdl = 401;
+        return true;
+    }
     const int ac = activeCarbs(s);
     const float est = s.readings->latest().mgdl - iobNow(s) / 100.0f * s.isf +
                       (ac > 0 ? ac : 0) * (float)s.isf / s.carbRatio;
@@ -507,9 +519,17 @@ void drawAxes(Painter& p, const ScreenState& s) {
 
 // Carb absorption speed (g/hr) at `t`, from the change in carbs left over 10 minutes; or carbs left (g)
 // when carbRateCurve is off.
+float carbRate(const ScreenState& s, int64_t t);
+
 float carbValue(const ScreenState& s, int64_t t) {
     const TreatmentBuffer& tb = *gTreatments(s);
     if (!s.carbRateCurve) return (float)carbsOnBoard(tb, t, s.carbMinutes, s.carbPeakMin);
+    return carbRate(s, t);
+}
+
+// Carbs absorbed per hour around time t (g/h).
+float carbRate(const ScreenState& s, int64_t t) {
+    const TreatmentBuffer& tb = *gTreatments(s);
     float left0 = 0, left1 = 0;
     for (size_t i = 0; i < tb.size(); i++) {
         const Treatment& tr = tb[i];
@@ -666,6 +686,143 @@ void drawInsulinCurve(Painter& p, const ScreenState& s) {
             p.g.drawFastVLine(x, a - 1, b - a + 3, BOLUS_TEXT);
         }
         prevY = y < CHART_BOTTOM ? y : -1;
+    }
+}
+
+// Carbs absorbed minus carbs covered by insulin acting, g/h, at time t. Positive pushes BG up.
+float netRate(const ScreenState& s, int64_t t, float iobScale) {
+    const float carbs = gTreatments(s) != nullptr ? carbRate(s, t) : 0;
+    const float insulin = s.carbRatio > 0 ? insulinActivity(s, t) * s.carbRatio * (t > s.now ? iobScale : 1.0f) : 0;
+    return carbs - insulin;
+}
+
+// One bell for carbs minus insulin, around a zero line halfway up the bell area: bright pink above (carbs
+// outpacing insulin, BG pushed up), blue below (pushed down). Its running sum, times CF/CR, is the forecast line.
+void drawNetBell(Painter& p, const ScreenState& s) {
+    if (gTreatments(s) == nullptr || s.carbRatio <= 0) return;
+    const float scale = 1.0f;  // the same insulin model as the blue line
+    static float net[W];
+    float top = 0;
+    for (int16_t x = PLOT_LEFT; x <= PLOT_RIGHT; x++) {
+        net[x] = netRate(s, xTime(s, x), scale);
+        if (fabsf(net[x]) > top) top = fabsf(net[x]);
+    }
+    static const float steps[] = {20, 30, 40, 60, 80, 120};
+    float maxV = steps[5];
+    for (float v : steps) {
+        if (top <= v) {
+            maxV = v;
+            break;
+        }
+    }
+    const int16_t half = CARB_AREA_H / 2, zero = CHART_BOTTOM - half;
+    const int16_t xNow = nowX(s);
+    int16_t prevY = zero;
+    for (int16_t x = PLOT_LEFT; x <= PLOT_RIGHT; x++) {
+        float v = net[x];
+        if (v > maxV) v = maxV;
+        if (v < -maxV) v = -maxV;
+        const int16_t h = (int16_t)lroundf(v * half / maxV);
+        const int16_t y = zero - h;
+        const bool fill = x <= xNow || x % 2 == 0;  // stippled when projected
+        if (h > 0 && fill) p.g.drawFastVLine(x, y, h, CARB_GAP);  // bright pink: carbs outpacing insulin
+        if (h < 0 && fill) p.g.drawFastVLine(x, zero + 1, -h, BOLUS);
+        const int16_t a = prevY < y ? prevY : y, b = prevY < y ? y : prevY;
+        p.g.drawFastVLine(x, a, b - a + 1, h >= 0 ? CARB_GAP : BOLUS_TEXT);
+        prevY = y;
+    }
+    for (int16_t x = PLOT_LEFT; x <= PLOT_RIGHT; x += 6) p.g.drawFastHLine(x, zero, 3, GRAY);
+    // Scale in the left margin: + up, - down, in g/h.
+    char hi[8];
+    snprintf(hi, sizeof hi, "+%d", (int)maxV);
+    p.textRight(u8g2_font_helvR10_tf, PLOT_LEFT - 4, CHART_BOTTOM - CARB_AREA_H + 9, hi, CARBS);
+    p.textRight(u8g2_font_helvR10_tf, PLOT_LEFT - 4, zero + 4, "0", GRAY);
+    snprintf(hi, sizeof hi, "-%d", (int)maxV);
+    p.textRight(u8g2_font_helvR10_tf, PLOT_LEFT - 4, CHART_BOTTOM - 1, hi, BOLUS_TEXT);
+}
+
+// The forecast BG at time `until`: the latest reading plus the pink bell minus the blue one, summed.
+float forecastAt(const ScreenState& s, int64_t until) {
+    const Reading& r = s.readings->latest();
+    const float perGram = (float)s.isf / s.carbRatio;
+    float bg = r.mgdl;
+    for (int64_t t = r.epoch + 300; t <= until + 299; t += 300) bg += netRate(s, t - 150, 1.0f) * (5.0f / 60.0f) * perGram;
+    return bg;
+}
+
+// Forecast: from the latest reading, step 5 minutes at a time and add what carbs raise and insulin lowers in
+// that step: (carb g/h - insulin u/h x CR) x 5/60 x CF/CR. Insulin includes basal above or below the
+// schedule, so a scheduled basal is taken to hold BG flat; past now it is scaled to the pill's IOB. No trend
+// momentum. Drawn as hollow dots every
+// 10 minutes in the future strip, with the end value, and the lowest point marked when it is below low.
+void drawPrediction(Painter& p, const ScreenState& s) {
+    if (!s.predictCurve || !live(s) || futureMin(s) <= 0 || s.isf <= 0 || s.carbRatio <= 0) return;
+    if (s.readings == nullptr || s.readings->empty() || s.treatments == nullptr) return;
+    if (ageMinutes(s) >= s.staleMinutes) return;  // never project from an old value
+    const Reading& r = s.readings->latest();
+    const float perGram = (float)s.isf / s.carbRatio;
+    const int64_t end = s.now + (int64_t)futureMin(s) * 60;
+    const float iobScale = 1.0f;  // the insulin drawn in blue, unscaled, so the curve matches the bells
+    float bg = r.mgdl;
+    int lowest = 999, endBg = r.mgdl;
+    int64_t lowestT = 0;
+    int16_t endX = 0, endY = 0;
+    for (int64_t t = r.epoch + 300; t <= end; t += 300) {
+        const int64_t mid = t - 150;
+        bg += netRate(s, mid, iobScale) * (5.0f / 60.0f) * perGram;
+        if (bg < 39) bg = 39;
+        if (bg > 401) bg = 401;
+        if (t <= s.now) continue;
+        const int v = (int)lroundf(bg);
+        if (v >= 400 || v <= 40) {  // off the chart: end the line with a word, never run along the edge
+            const int16_t x = timeX(s, t), y = chartY(v);
+            const int16_t x0 = endX ? endX : timeX(s, s.now), y0 = endX ? endY : chartY(r.mgdl);
+            for (int d = -1; d <= 1; d++) p.g.drawLine(x0, y0 + d, x, y + d, bgColor(v, s.limits));
+            const bool high = v >= 400;
+            const char* word = high ? "HIGH" : "LOW";
+            const int16_t ww = p.textWidth(u8g2_font_helvB12_tf, word);
+            int16_t lx = x + 4;
+            if (lx + ww > PLOT_RIGHT) lx = x - 4 - ww;
+            p.textRight(u8g2_font_helvB12_tf, lx + ww, high ? y + 16 : y - 6, word, bgColor(v, s.limits));
+            return;
+        }
+        if (v < lowest) {
+            lowest = v;
+            lowestT = t;
+        }
+        endBg = v;
+        const int16_t x = timeX(s, t), y = chartY(v);
+        {  // a smooth line: BG plus the running sum of the pink bell minus the blue one
+            const int16_t x0 = endX ? endX : timeX(s, s.now), y0 = endX ? endY : chartY(r.mgdl);
+            for (int d = -1; d <= 1; d++) p.g.drawLine(x0, y0 + d, x, y + d, bgColor(v, s.limits));
+        }
+        endX = x;
+        endY = y;
+    }
+    if (endX == 0) return;
+    const bool lowMark = lowest < s.limits.low && lowestT > 0;
+    const int16_t lowX = lowMark ? timeX(s, lowestT) : 0;
+    // The end value, unless the low marker sits at the end and already says it.
+    if (!lowMark || PLOT_RIGHT - lowX > 40) {
+        char v[8];
+        formatGlucose(endBg, s.units, v, sizeof v);
+        const int16_t ly = endY < CHART_TOP + 22 ? endY + 20 : endY - 8;
+        p.textRight(u8g2_font_helvB12_tf, PLOT_RIGHT, ly, v, bgColor(endBg, s.limits));
+    }
+    if (lowMark) {  // a triangle pointing at the lowest point, with its value, kept inside the chart
+        const int16_t y = chartY(lowest);
+        char lo[8];
+        formatGlucose(lowest, s.units, lo, sizeof lo);
+        const int16_t lw = p.textWidth(u8g2_font_helvB10_tf, lo);
+        int16_t lx = lowX;
+        if (lx + lw / 2 > PLOT_RIGHT) lx = PLOT_RIGHT - lw / 2;
+        if (y + 30 <= CHART_BOTTOM) {
+            p.g.fillTriangle(lowX - 5, y + 14, lowX + 5, y + 14, lowX, y + 6, BG_LOW);
+            p.textCentered(u8g2_font_helvB10_tf, lx, y + 28, lo, BG_LOW);
+        } else {
+            p.g.fillTriangle(lowX - 5, y - 14, lowX + 5, y - 14, lowX, y - 6, BG_LOW);
+            p.textCentered(u8g2_font_helvB10_tf, lx, y - 18, lo, BG_LOW);
+        }
     }
 }
 
@@ -880,13 +1037,18 @@ void drawValueAndGraph(Painter& p, const ScreenState& s) {
         }
     }
     computeBells(s);
-    drawCarbsOnBoard(p, s);
-    drawInsulinCurve(p, s);
+    if (s.netBell) {
+        drawNetBell(p, s);
+    } else {
+        drawCarbsOnBoard(p, s);
+        drawInsulinCurve(p, s);
+    }
     if (futureMin(s) > 0) {  // "now" divider before the projected part
         for (int16_t y = CHART_TOP; y < CHART_BOTTOM; y += 4) p.g.drawFastVLine(nowX(s), y, 2, GRAY);
     }
     drawBasal(p, s);
     drawReadings(p, s);
+    drawPrediction(p, s);
     drawTreatments(p, s);
     if (!live(s)) drawHistoryBanner(p, s);
     drawInfoBox(p, s);
