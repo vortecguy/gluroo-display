@@ -750,6 +750,21 @@ float forecastAt(const ScreenState& s, int64_t until) {
     return bg;
 }
 
+// A dotted line, because the forecast is an estimate, not data: round dots every DOT_GAP pixels along the
+// path. The spacing carries over from one segment to the next, so the dots stay even around bends.
+constexpr float DOT_GAP = 5.0f;
+float dotCarry = 0;  // distance walked since the last dot, across segments
+
+void dottedSegment(Painter& p, int16_t x0, int16_t y0, int16_t x1, int16_t y1, uint16_t color) {
+    const float dx = x1 - x0, dy = y1 - y0, len = sqrtf(dx * dx + dy * dy);
+    if (len < 0.01f) return;
+    for (float d = DOT_GAP - dotCarry; d <= len; d += DOT_GAP) {
+        p.g.fillCircle((int16_t)lroundf(x0 + dx * d / len), (int16_t)lroundf(y0 + dy * d / len), 1, color);
+        dotCarry = 0;
+    }
+    dotCarry = fmodf(dotCarry + len, DOT_GAP);
+}
+
 // Forecast: from the latest reading, step 5 minutes at a time and add what carbs raise and insulin lowers in
 // that step: (carb g/h - insulin u/h x CR) x 5/60 x CF/CR. Insulin includes basal above or below the
 // schedule, so a scheduled basal is taken to hold BG flat; past now it is scaled to the pill's IOB. No trend
@@ -767,6 +782,7 @@ void drawPrediction(Painter& p, const ScreenState& s) {
     int lowest = 999, endBg = r.mgdl;
     int64_t lowestT = 0;
     int16_t endX = 0, endY = 0;
+    dotCarry = DOT_GAP;  // a dot right at the start
     for (int64_t t = r.epoch + 300; t <= end; t += 300) {
         const int64_t mid = t - 150;
         bg += netRate(s, mid, iobScale) * (5.0f / 60.0f) * perGram;
@@ -777,7 +793,7 @@ void drawPrediction(Painter& p, const ScreenState& s) {
         if (v >= 400 || v <= 40) {  // off the chart: end the line with a word, never run along the edge
             const int16_t x = timeX(s, t), y = chartY(v);
             const int16_t x0 = endX ? endX : timeX(s, s.now), y0 = endX ? endY : chartY(r.mgdl);
-            for (int d = -1; d <= 1; d++) p.g.drawLine(x0, y0 + d, x, y + d, bgColor(v, s.limits));
+            dottedSegment(p, x0, y0, x, y, bgColor(v, s.limits));
             const bool high = v >= 400;
             const char* word = high ? "HIGH" : "LOW";
             const int16_t ww = p.textWidth(u8g2_font_helvB12_tf, word);
@@ -794,7 +810,7 @@ void drawPrediction(Painter& p, const ScreenState& s) {
         const int16_t x = timeX(s, t), y = chartY(v);
         {  // a smooth line: BG plus the running sum of the pink bell minus the blue one
             const int16_t x0 = endX ? endX : timeX(s, s.now), y0 = endX ? endY : chartY(r.mgdl);
-            for (int d = -1; d <= 1; d++) p.g.drawLine(x0, y0 + d, x, y + d, bgColor(v, s.limits));
+            dottedSegment(p, x0, y0, x, y, bgColor(v, s.limits));
         }
         endX = x;
         endY = y;

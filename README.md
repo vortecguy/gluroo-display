@@ -29,7 +29,7 @@ Open-source firmware that turns the **Freenove FNK0104N** 3.5" ESP32-S3 touch di
 - **Active carbs (AC) and insulin on board (IOB)** in a pill at the top, and an **estimated BG**: where the forecast ends up once both have run out.
 - **The clock and the current basal rate.** Tap the clock and, with a speaker plugged in, it says the BG and insulin on board out loud. Turn the microphone on and **"Hey Gluroo"** does the same, recognised on the display itself.
 - **A graph** of the last 6, 12 or 24 hours: readings, your target range, delivered and scheduled basal, boluses and carbs, and two curves for carbs being absorbed and insulin acting, carried 2 hours into the future.
-- **A 2-hour BG forecast**: the latest reading plus carbs absorbing minus insulin acting, drawn as a line past "now". When the carbs run ahead of the insulin it climbs; when the insulin catches up it falls. A red marker shows where it would dip below your low target.
+- **A 2-hour BG forecast**: the latest reading plus carbs absorbing minus insulin acting, drawn as a dotted line past "now" (dotted because it is an estimate, not a reading). When the carbs run ahead of the insulin it climbs; when the insulin catches up it falls. A red marker shows where it would dip below your low target.
 - **Old data is never shown as new.** At 10 minutes the age turns orange; at 15 the value is crossed out and "NO NEW BG" appears; at 60 the number is hidden. Gluroo re-posts the last value with fresh timestamps while the phone is away from the pump; the display recognises those re-posts and ignores them.
 
 ### The forecast

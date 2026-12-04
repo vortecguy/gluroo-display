@@ -32,7 +32,7 @@ Gluroo Display shows the data Gluroo receives about the person you follow: gluco
 | 11 | **Now** | The dotted line is the present. To its right, the next 2 hours. |
 | 12 | **BG scale and target range** | Fixed scale from 40 to 400 mg/dL. The dark green band is your target range. |
 | 13 | **Next 2 hours** | The carb and insulin curves carried forward, drawn stippled and dashed because they are projections. |
-| 14 | **Forecast BG line** | Where BG may go over the next 2 hours if only the carbs and insulin shown act: the latest reading plus carbs absorbing minus insulin acting. Coloured like the readings. See [The forecast](#the-forecast). |
+| 14 | **Forecast BG line** | Dotted, because it is an estimate and not a reading: where BG may go over the next 2 hours if only the carbs and insulin shown act: the latest reading plus carbs absorbing minus insulin acting. Coloured like the readings. See [The forecast](#the-forecast). |
 | 15 | **Graph length** | 6h, 12h or 24h. Tap the graph to change it. |
 | 16 | **Carbs absorbing and insulin acting** | Pink filled curve: how fast carbs are being absorbed. Blue line: how fast insulin is acting, in the same units (grams of carbs it covers per hour). **Hot pink** fills the gap where carbs are absorbing faster than insulin is acting, which is when BG tends to rise. |
 | 17 | **Carbs and boluses** | A pink dot with its grams for each carb entry; a blue bar with its units for each bolus. Labels that would overlap are left out. |
@@ -167,7 +167,7 @@ How it is worked out: starting from the latest reading, the display steps forwar
 
 - **Pink above blue**: the line climbs. **Blue above pink**: it falls. **Level**: it flattens.
 - Insulin is the same as the blue line: boluses, plus basal above or below your schedule if you entered it. Scheduled basal is assumed to hold BG steady.
-- The line takes the range colours of the readings: green in range, orange above, red below.
+- The line is dotted (small dots, finer than the reading dots) so it is never mistaken for real readings, and takes their range colours: green in range, orange above, red below.
 - It ends at the chart's edge with **HIGH** or **LOW** instead of running along it. When it goes under your low target, a red triangle marks its lowest point with the value.
 - It is not drawn when the reading is stale, while you look back at older hours, or when the correction factor or carb ratio is not set.
 
