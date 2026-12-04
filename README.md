@@ -4,24 +4,64 @@
 
 Open-source firmware that turns the **Freenove FNK0104N** 3.5" ESP32-S3 touch display into a desk or bedside screen for **[Gluroo](https://gluroo.com)** data. It shows the latest glucose, active carbs and insulin, the current basal rate, and a graph modelled on the Gluroo app's chart, read over WiFi from Gluroo's **Global Connect** (Nightscout-compatible) link. No phone, server or Nightscout site is needed beside the screen.
 
-<p>
-<img src="docs/screens/main.png" width="400" alt="158 mg/dL rising, 36 g active carbs, 4.1 u insulin on board, and a 6-hour graph">
-<img src="docs/img/data-age.png" width="400" alt="How the screen marks a reading as it gets old: orange age, then crossed out, then hidden">
-</p>
+<table>
+<tr>
+<td width="50%"><img src="docs/screens/main.png" alt="158 mg/dL rising, 36 g active carbs, 4.1 u insulin on board, and a 6-hour graph"></td>
+<td width="50%"><img src="docs/img/data-age.png" alt="How the screen marks a reading as it gets old: orange age, then crossed out, then hidden"></td>
+</tr>
+<tr>
+<td><b>The main screen.</b> Latest BG and trend, active carbs and insulin on board, the clock and basal rate, and a 6-hour graph.</td>
+<td><b>Old data is never shown as new.</b> The age turns orange at 10 minutes, the value is crossed out at 15 and hidden at 60.</td>
+</tr>
+</table>
+
+<sub>All screens are drawn by the firmware's own code, with made-up data.</sub>
 
 > **Not a medical device.** Gluroo Display is a hobby project. It is not approved or cleared by any regulator, and it is not affiliated with Gluroo, Freenove, Dexcom, Tandem or any other company. It can show old, delayed or missing data, and its carb, insulin and estimate figures are simple models, not your pump's or Gluroo's. Never use it for treatment decisions or as your only alert. Keep using your CGM and pump apps and their alarms. Read [the warnings and limitations](docs/SAFETY.md) before you rely on it for anything.
 
 ## What it shows
 
+<img src="docs/img/screen-tour.png" width="800" alt="The main screen with numbered labels for each part, including the microphone icon">
+
+<sub>Every part of the screen, numbered. The [user manual](docs/USER-MANUAL.md#the-main-screen) explains each one.</sub>
+
 - **The latest reading** in its range colour (green in range, orange high, red low), its trend arrow, the change since the last reading, and its age.
-- **Active carbs (AC) and insulin on board (IOB)** in a pill at the top, and an **estimated BG** once both have run out.
+- **Active carbs (AC) and insulin on board (IOB)** in a pill at the top, and an **estimated BG**: where the forecast ends up once both have run out.
 - **The clock and the current basal rate.** Tap the clock and, with a speaker plugged in, it says the BG and insulin on board out loud. Turn the microphone on and **"Hey Gluroo"** does the same, recognised on the display itself.
 - **A graph** of the last 6, 12 or 24 hours: readings, your target range, delivered and scheduled basal, boluses and carbs, and two curves for carbs being absorbed and insulin acting, carried 2 hours into the future.
+- **A 2-hour BG forecast**: the latest reading plus carbs absorbing minus insulin acting, drawn as a line past "now". When the carbs run ahead of the insulin it climbs; when the insulin catches up it falls. A red marker shows where it would dip below your low target.
 - **Old data is never shown as new.** At 10 minutes the age turns orange; at 15 the value is crossed out and "NO NEW BG" appears; at 60 the number is hidden. Gluroo re-posts the last value with fresh timestamps while the phone is away from the pump; the display recognises those re-posts and ignores them.
+
+### The forecast
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screens/forecast.png" alt="A late bolus: the hot pink gap pushes the forecast up toward 180, then it settles back to 157"></td>
+<td width="50%"><img src="docs/screens/forecast-low.png" alt="Too much insulin on board: the forecast falls below 70 and a red triangle marks the lowest point"></td>
+</tr>
+<tr>
+<td><b>Carbs ahead of insulin.</b> A late bolus: the hot pink gap pushes the line up, then the insulin catches up.</td>
+<td><b>Heading low.</b> More insulin than the carbs still to absorb: the line dips under the low target and the lowest point is marked.</td>
+</tr>
+</table>
+
+The line is the running sum of the two curves under it, so it never disagrees with what the graph shows, and the "est." figure in the header is where it ends up. It is a simple model with no trend, exercise or illness in it; the [user manual](docs/USER-MANUAL.md#the-forecast) explains it and its limits. Turn it off with the **Forecast BG line** setting.
+
+### Hear it, or just ask
+
+Plug a small speaker into the board and tap the clock: the display reads out the BG, its trend and age, and the insulin on board, in a calm British voice. Turn on the **Microphone** setting and you don't need to touch it: say **"Hey Gluroo"**. The wake word is recognised on the display itself; no sound is recorded or sent anywhere.
+
+<img src="docs/img/mic-states.png" width="640" alt="The top of the screen twice: a gray microphone left of the clock while listening, and a green one after Hey Gluroo is heard">
+
+<sub>The microphone icon, gray while listening and green once "Hey Gluroo" is heard. It isn't shown when the microphone is off.</sub>
+
+### Touch
 
 It is all driven by touch:
 
-<img src="docs/img/touch-zones.png" width="640" alt="Touch areas: BG value, AC, IOB, clock and graph">
+<img src="docs/img/touch-zones.png" width="640" alt="Touch areas: tap the BG for the large number, AC or IOB to show or hide a curve, the clock to hear the BG, and the graph to change its length or swipe through time">
+
+<sub>The tap areas, drawn from the firmware's own hit boxes.</sub>
 
 | Touch | Does |
 |---|---|

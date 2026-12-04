@@ -121,6 +121,7 @@ static void renderDocs() {
     d.carbRatio = 10;
     d.limits.high = 180;
     d.limits.low = 70;
+    d.predictCurve = true;  // as on the device: the forecast setting is on by default
     render("doc_main", d);
     // The annotated tour and touch diagrams show the microphone icon (the setting is off by default, so the plain
     // screenshots don't). Its file name has no doc_ prefix, so it is not copied to docs/screens. Hits come from it.
@@ -219,6 +220,10 @@ static void renderDocs() {
         fc.treatments = &late2;
         fc.iobCenti = 410 + 330;
         render("58_bells_late_bolus", fc);
+        render("doc_forecast", fc);
+        fc.treatments = &late;
+        fc.iobCenti = 990;
+        render("doc_forecast_low", fc);
     }
 
     // Getting old: 12 minutes (age turns orange), 23 minutes (stale), 75 minutes (value hidden).

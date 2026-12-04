@@ -76,7 +76,7 @@ def screen_tour():
         ((212, 36), (ox + 260, top2), "start", "AC | IOB: active carbs, insulin on board"),
         ((450, 30), (R, 210), "start", "Clock"),
         ((344, 22), (ox + 900, top1), "start", "Microphone (when turned on)"),
-        ((215, 88), (ox + 40, top1), "start", "Estimated BG once carbs and insulin have run out"),
+        ((215, 88), (ox + 40, top1), "start", "Estimated BG: where the forecast ends up"),
         ((22, 90), (L, 330), "end", "Change since last reading, age"),
         ((90, 219), (L, 470), "end", "Basal: delivered (solid), scheduled (dashed)"),
         ((110, 247), (L, 560), "end", "Readings, coloured by range"),
@@ -85,6 +85,7 @@ def screen_tour():
         ((336, 150), (R, 420), "start", "Now (dotted line)"),
         ((425, 232), (R, 560), "start", "BG scale; target range in green"),
         ((400, 292), (R, 720), "start", "Next 2 hours, projected"),
+        ((380, 236), (R, 490), "start", "Forecast BG line"),
         ((12, 310), (ox + 40, bot1), "start", "Graph length: 6, 12 or 24 h"),
         ((316, 262), (ox + 600, bot1), "start", "Carbs absorbing (pink), insulin acting (blue)"),
         ((296, 243), (ox + 380, bot2), "start", "Carbs (g) and boluses (u)"),
@@ -168,6 +169,23 @@ def age_stages():
     return svg_doc(w, h, body), (w, h)
 
 
+def mic_states():
+    """The top of the screen, zoomed, with the microphone gray (listening) and green (heard)."""
+    s, cx, cw, ch, gap, top = 3, 160, 320, 60, 40, 50
+    w, h = cw * s + 2 * gap, 2 * (ch * s + top) + gap
+    body = ""
+    for i, (name, title, sub) in enumerate([
+            ("doc_mic_listening", "Listening", "Microphone setting on: a gray microphone left of the clock."),
+            ("doc_mic_heard", "Heard", "After \u201cHey Gluroo\u201d it turns green while the display answers.")]):
+        y = gap // 2 + i * (ch * s + top + gap // 2)
+        body += (f'<text x="{gap}" y="{y + 22}" font-size="20" font-weight="700" fill="{INK}">{title}</text>'
+                 f'<text x="{gap + 120}" y="{y + 22}" font-size="16" fill="{MUTED}">{sub}</text>'
+                 f'<svg x="{gap}" y="{y + top - 16}" width="{cw * s}" height="{ch * s}" viewBox="{cx} 0 {cw} {ch}">'
+                 f'<image width="480" height="320" href="{screen(name)}"/></svg>'
+                 f'<rect x="{gap}" y="{y + top - 16}" width="{cw * s}" height="{ch * s}" fill="none" stroke="#2c3338" stroke-width="2"/>')
+    return svg_doc(w, h, body), (w, h)
+
+
 def to_png(svg, size, out):
     with tempfile.TemporaryDirectory() as tmp:
         src = pathlib.Path(tmp) / "img.svg"
@@ -185,7 +203,7 @@ def main():
     SCREENS.mkdir(parents=True, exist_ok=True)
     hits = json.loads((BUILD / "doc_hits.json").read_text())
     for name, (svg, size) in {"screen-tour": screen_tour(), "touch-zones": touch_zones(hits),
-                              "touch-history": touch_history(hits), "data-age": age_stages()}.items():
+                              "touch-history": touch_history(hits), "data-age": age_stages(), "mic-states": mic_states()}.items():
         to_png(svg, size, IMG / f"{name}.png")
     for png in sorted(BUILD.glob("doc_*.png")):
         dest = SCREENS / (png.stem.removeprefix("doc_").replace("_", "-") + ".png")

@@ -43,12 +43,14 @@ The display marks old data in stages (orange age at 10 minutes, crossed out with
 
 ## Its own figures are rough models
 
-Active carbs (AC), the carb and insulin curves, the hot-pink gap and the **estimated BG** are calculated by the display, not by Gluroo or the pump:
+Active carbs (AC), the carb and insulin curves, the hot-pink gap, the **forecast line** and the **estimated BG** are calculated by the display, not by Gluroo or the pump:
 
 - Every meal is assumed to absorb on the same curve, whatever it was.
 - The insulin curve is a generic shape from the action time and peak you enter.
 - They rely on the settings you enter (correction factor, carb ratio, basal schedule). Wrong settings give wrong figures.
-- The estimate ignores exercise, illness, stress, hormones, alcohol, site problems and everything else that changes BG.
+- The forecast and the estimate ignore the current trend, exercise, illness, stress, hormones, alcohol, site problems and everything else that changes BG.
+- The forecast only counts the boluses and carbs Gluroo has received. Pump data often arrives late, so a recent bolus can be missing and the line will run too high.
+- A forecast is not a reading. It can look like data, but nothing in it was measured.
 - They differ from Gluroo's and the pump's own numbers, sometimes a lot.
 
 Use them to understand timing, such as why a pre-bolus helps, not to choose a dose.
