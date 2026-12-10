@@ -338,6 +338,21 @@ int main() {
     lb.view = View::ValueAndGraph;
     lb.basals = &lateBasal;
     render("09_basal_77m_old", lb);
+    lb.predictCurve = true;  // pump data 77 minutes behind: no forecast line, no "est."
+    render("55_forecast_pump_behind", lb);
+    {  // the CGM off for over 6 hours: only the last reading is kept; boluses and basal still show
+        static ReadingBuffer oneOld;
+        Reading old;
+        old.epoch = NOW - (7 * 60 + 12) * 60;
+        old.mgdl = 192;
+        old.trend = Trend::Flat;
+        oneOld.add(old);
+        ScreenState nb = s;
+        nb.view = View::ValueAndGraph;
+        nb.readings = &oneOld;
+        nb.predictCurve = true;
+        render("12_no_bg_7h", nb);
+    }
     w.estUnderClock = true;
     render("04b_widest_est_under_clock", w);
 

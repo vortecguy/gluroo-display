@@ -38,6 +38,7 @@ inline void treatmentsFilter(JsonDocument& f) {
     f[0]["automatic"] = true;
     f[0]["absolute"] = true;
     f[0]["rate"] = true;
+    f[0]["duration"] = true;
 }
 
 // /api/v1/entries/sgv.json -> readings. Returns how many were read, or -1 if it is not an array.
@@ -106,6 +107,8 @@ inline int readBasals(JsonDocument& doc, BasalBuffer& out) {
         const float rate = j["absolute"].is<float>() ? (j["absolute"] | 0.0f) : (j["rate"] | -1.0f);
         if (b.epoch == 0 || rate < 0 || rate > 50) continue;
         b.centi = (uint16_t)lroundf(rate * 100);
+        const float dur = j["duration"] | 0.0f;  // minutes
+        b.durationMin = dur > 0 && dur < 24 * 60 ? (uint16_t)lroundf(dur) : 0;
         out.add(b);
         n++;
     }

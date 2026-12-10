@@ -23,7 +23,7 @@ Gluroo Display shows the data Gluroo receives about the person you follow: gluco
 | 2 | **AC \| IOB** | **AC**, active carbs: grams of carbs still being absorbed, from the display's own carb model. **IOB**, insulin on board: Gluroo's own figure. Gray when the data behind them is old. Tap either half to hide or show its curve on the graph. |
 | 3 | **Clock** | Local time from the internet. Tap it to hear the BG and insulin; double tap it to show the settings address. |
 | 4 | **Microphone** | Shown only when the **Microphone** setting is on: the display is listening for ["Hey Gluroo"](#hey-gluroo). Gray while listening, green when it has heard you. |
-| 5 | **Estimated BG** | Where BG may end up once today's active carbs and insulin have finished, and when ("by 5:20p"). With the [forecast](#the-forecast) on, this is where the forecast line ends up, so the two always agree. Hidden when your correction factor is not set or the data is old. |
+| 5 | **Estimated BG** | Where BG may be, and when ("by 5:20p"). With the [forecast](#the-forecast) on, this is the value where the forecast line ends, 2 hours ahead, so the two always agree; with it off, where BG may end up once the active carbs and insulin have finished. Hidden when your correction factor is not set or the data is old. When the pump data is more than 20 minutes behind, "Pump data 45 min old" (for example) shows here instead. |
 | 6 | **Change and age** | The change since the previous reading (`+6`) and how long ago the latest reading was taken (`2m`). The age turns orange after 10 minutes. |
 | 7 | **Basal** (graph) | The basal rate the pump delivered, as a solid step line, and your scheduled basal, dashed (if you entered your schedule in the settings). |
 | 8 | **Readings** | Every reading in the window as a dot, coloured like the value. Gaps mean no readings arrived; nothing is filled in. |
@@ -146,7 +146,7 @@ These are calculated by the display from the boluses, carbs and basal rates in G
 - **Insulin acting** (blue): each bolus acts along a bell-shaped curve that peaks at *insulin peak* (default 75 minutes) and ends at *insulin action time* (default 4 hours). Basal above or below your schedule counts too, if you entered the schedule. The curve is multiplied by your carb ratio, so both curves are in grams of carbs per hour.
 - **Hot pink gap**: carbs absorbing faster than insulin is acting. A pre-bolus moves the blue curve earlier and shrinks the gap.
 - **AC**: grams of carbs not yet absorbed, from the same carb curve. Gluroo's own COB is not used, because it often reads 0.
-- **Estimate**: with the forecast on (the default), where the forecast line ends up once every active carb and bolus has finished. With it off: latest BG − IOB × correction factor + AC × correction factor ÷ carb ratio. Either way it ignores exercise, illness, hormones and everything else that moves BG.
+- **Estimate**: with the forecast on (the default), the value where the forecast line ends, 2 hours ahead. With it off: latest BG − IOB × correction factor + AC × correction factor ÷ carb ratio. Either way it ignores exercise, illness, hormones and everything else that moves BG.
 
 ## The forecast
 
@@ -174,7 +174,7 @@ How it is worked out: starting from the latest reading, the display steps forwar
 - It ends at the chart's edge with **HIGH** or **LOW** instead of running along it. When it goes under your low target, a red triangle marks its lowest point with the value.
 - It is not drawn when the reading is stale, while you look back at older hours, or when the correction factor or carb ratio is not set.
 
-What it leaves out: the current trend (the first 15–20 minutes can look wrong while BG is already moving), exercise, illness and everything else the curves don't model. Carbs already absorbed are assumed to be in the latest reading, so a bolus for a whole meal given long after eating shows as too much insulin. Pump data often reaches Gluroo late, so a recent bolus may not be counted yet. The IOB in the pill is Gluroo's own figure; when it differs a lot from what the blue line shows, Gluroo is probably missing or doubling a bolus, and the forecast will be off by that much.
+What it leaves out: the current trend (the first 15–20 minutes can look wrong while BG is already moving), exercise, illness and everything else the curves don't model. Carbs already absorbed are assumed to be in the latest reading, so a bolus for a whole meal given long after eating shows as too much insulin. Pump data often reaches Gluroo late, so a recent bolus may not be counted yet. When the latest basal record from the pump is more than 20 minutes old, the forecast line and "est." are hidden until it catches up (the header says how old the pump data is): with a closed loop such as Control-IQ, the insulin given in that time is missing, so the forecast would be wrong. A basal rate is counted only for the time the pump says it lasts; after that the scheduled basal is assumed. The IOB in the pill is Gluroo's own figure; when it differs a lot from what the blue line shows, Gluroo is probably missing or doubling a bolus, and the forecast will be off by that much.
 
 Turn it off with **Forecast BG line** in the [settings](#settings).
 
@@ -203,7 +203,7 @@ Open the settings page from a phone or computer on the same WiFi: double tap the
 | Insulin action time, insulin peak | The insulin curve's length and peak, in minutes. The action time must be at least 2.5 × the peak. | 240, 75 |
 | Scheduled basal | Your pump's basal schedule in local time, such as `0:00=0.9,6:00=1.1,12:00=1.0`. Draws the dashed line and lets the insulin curve count basal above or below it. **Use your own schedule.** | — |
 | Graph shows the next 2 hours | 0 ends the graph at now. | 1 |
-| Forecast BG line | 1 draws the [forecast](#the-forecast) in the next 2 hours, and "est." comes from it. 0 hides the line and "est." uses the simple sum. | 1 |
+| Forecast BG line | 1 draws the [forecast](#the-forecast) in the next 2 hours, and "est." is where that line ends. 0 hides the line and "est." uses the simple sum. | 1 |
 | Return to now after | Seconds before a look-back returns to now by itself (10–3600). | 60 |
 | Show BG as stale after | Minutes before the value is marked stale (6–60). | 15 |
 | Speaker volume | Loudness when tapping the clock reads out the BG, 0–100. 100 is the loudest, 0 is silent. | 90 |

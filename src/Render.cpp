@@ -191,12 +191,32 @@ int iobNow(const ScreenState& s) {
 
 // The last delivered basal rate reported in the past 6 hours, and its age in minutes. Pump data reaches
 // Gluroo in batches, so the latest rate is often an hour old; the app shows it anyway.
+int scheduledCenti(const ScreenState& s, int64_t utc);
+
+// Minutes since the pump data (delivered basal) last covered, or -1 when there is no basal data to judge by.
+// Control-IQ sends a rate about every 5 minutes, but it reaches Gluroo in batches that can run an hour late;
+// until then the insulin it gave is missing, so a forecast or estimate from it would be wrong.
+int pumpDataAgeMin(const ScreenState& s) {
+    if (s.basals == nullptr || s.basals->empty()) return -1;
+    const BasalRate& b = s.basals->latest();
+    const int64_t covered = b.ends() > b.epoch ? b.ends() : b.epoch;
+    return s.now > covered ? (int)((s.now - covered) / 60) : 0;
+}
+
+// Pump data this far behind means no forecast line and no "est.".
+constexpr int PUMP_BEHIND_MIN = 20;
+bool pumpBehind(const ScreenState& s) { return pumpDataAgeMin(s) > PUMP_BEHIND_MIN; }
+
 bool currentBasal(const ScreenState& s, int& centi, int& ageMin) {
     if (s.basals == nullptr || s.basals->empty()) return false;
     const BasalRate& b = s.basals->latest();
     if (s.now - b.epoch > 6 * 3600) return false;
     centi = b.centi;
     ageMin = s.now > b.epoch ? (int)((s.now - b.epoch) / 60) : 0;
+    if (b.ends() && b.ends() <= s.now && s.schedCenti != nullptr) {  // ran out: back on the schedule
+        centi = scheduledCenti(s, b.ends());
+        ageMin = (int)((s.now - b.ends()) / 60);
+    }
     return true;
 }
 
@@ -239,12 +259,21 @@ float forecastAt(const ScreenState& s, int64_t until);
 float netRate(const ScreenState& s, int64_t t, float iobScale);
 int64_t activeUntil(const ScreenState& s);
 
+// The time "est." is for: the end of the forecast line when it is drawn, else when everything has acted.
+int64_t estUntil(const ScreenState& s) {
+    if (s.predictCurve && futureMin(s) > 0) return s.now + (int64_t)futureMin(s) * 60;
+    return activeUntil(s);
+}
+
 bool estimatedBg(const ScreenState& s, int& mgdl) {
+    if (pumpBehind(s)) return false;  // insulin the pump gave is not here yet
     if (s.isf <= 0 || s.carbRatio <= 0 || (s.treatments == nullptr && !s.haveOnBoard)) return false;
     if (s.predictCurve && s.treatments != nullptr && !s.readings->empty()) {
-        // With the forecast on, "est." is where its curve ends up, so the two always agree.
-        const int64_t until = activeUntil(s);
-        mgdl = (int)lroundf(forecastAt(s, until > s.now ? until : s.now));
+        // With the forecast on, "est." is the value where the drawn line ends (now + the future strip), so
+        // the two always agree. Without the strip there is no line: project until everything has acted.
+        int64_t until = estUntil(s);
+        if (until < s.now) until = s.now;
+        mgdl = (int)lroundf(forecastAt(s, until));
         if (mgdl < 39) mgdl = 39;
         if (mgdl > 401) mgdl = 401;
         return true;
@@ -424,6 +453,11 @@ void drawHeader(Painter& p, const ScreenState& s, bool stale) {
 
     if (!stale && s.onBoardStale) {  // the estimate needs current IOB
         p.textCentered(u8g2_font_helvR14_tf, left + (cw + iw) / 2, 92, "IOB not updated", GRAY);
+    } else if (!stale && s.infoLine1 == nullptr && pumpBehind(s)) {  // no estimate until the pump catches up
+        char gap[16], note[40];
+        formatGap(pumpDataAgeMin(s), gap, sizeof gap);
+        snprintf(note, sizeof note, "Pump data %s old", gap);
+        p.textCentered(u8g2_font_helvR14_tf, left + (cw + iw) / 2, 92, note, GRAY);
     }
     int est = 0;
     if (!stale && !s.onBoardStale && s.infoLine1 == nullptr && estimatedBg(s, est)) {
@@ -435,7 +469,7 @@ void drawHeader(Painter& p, const ScreenState& s, bool stale) {
         } else {
             formatGlucose(est, s.units, v, sizeof v);
         }
-        const int64_t until = activeUntil(s);
+        const int64_t until = estUntil(s);
         if (until) {
             char t[10];
             formatShortTime(s, until, t, sizeof t);
@@ -631,6 +665,7 @@ int deliveredCenti(const ScreenState& s, int64_t t) {
         const size_t mid = (lo + hi) / 2;
         if (b[mid].epoch <= t) lo = mid; else hi = mid;
     }
+    if (b[lo].ends() && t >= b[lo].ends()) return scheduledCenti(s, t);  // ran out: the schedule again
     return b[lo].centi;
 }
 
@@ -746,7 +781,11 @@ float forecastAt(const ScreenState& s, int64_t until) {
     const Reading& r = s.readings->latest();
     const float perGram = (float)s.isf / s.carbRatio;
     float bg = r.mgdl;
-    for (int64_t t = r.epoch + 300; t <= until + 299; t += 300) bg += netRate(s, t - 150, 1.0f) * (5.0f / 60.0f) * perGram;
+    for (int64_t t = r.epoch + 300; t <= until; t += 300) {  // the same steps and limits as drawPrediction
+        bg += netRate(s, t - 150, 1.0f) * (5.0f / 60.0f) * perGram;
+        if (bg < 39) bg = 39;
+        if (bg > 401) bg = 401;
+    }
     return bg;
 }
 
@@ -774,6 +813,7 @@ void drawPrediction(Painter& p, const ScreenState& s) {
     if (!s.predictCurve || !live(s) || futureMin(s) <= 0 || s.isf <= 0 || s.carbRatio <= 0) return;
     if (s.readings == nullptr || s.readings->empty() || s.treatments == nullptr) return;
     if (ageMinutes(s) >= s.staleMinutes) return;  // never project from an old value
+    if (pumpBehind(s)) return;                     // nor without the insulin the pump has given since
     const Reading& r = s.readings->latest();
     const float perGram = (float)s.isf / s.carbRatio;
     const int64_t end = s.now + (int64_t)futureMin(s) * 60;
@@ -864,16 +904,23 @@ void drawBasal(Painter& p, const ScreenState& s) {
     int16_t prevY = -1;
     for (size_t i = 0; i < b.size(); i++) {
         const int64_t from = b[i].epoch < start ? start : b[i].epoch;
-        const int64_t to = i + 1 < b.size() ? b[i + 1].epoch : s.now;
-        if (to <= start || from >= end) continue;
-        const int16_t x0 = timeX(s, from), x1 = timeX(s, to < end ? to : end);
-        const int16_t yy = y(b[i].centi);
-        if (prevY >= 0 && prevY != yy) {
-            const int16_t top = prevY < yy ? prevY : yy, bot = prevY < yy ? yy : prevY;
-            p.g.fillRect(x0 - 1, top - 1, 3, bot - top + 3, BASAL);
+        const int64_t next = i + 1 < b.size() ? b[i + 1].epoch : s.now;
+        const int64_t stop = b[i].ends() && b[i].ends() < next ? b[i].ends() : next;
+        // The record's own rate, then (when it ran out before the next record) the scheduled rate.
+        for (int part = 0; part < 2; part++) {
+            const int64_t f = part == 0 ? from : (stop > start ? stop : start);
+            const int64_t to = part == 0 ? stop : next;
+            if (part == 1 && (stop >= next || s.schedCenti == nullptr)) break;
+            if (to <= start || f >= end || to <= f) continue;
+            const int16_t x0 = timeX(s, f), x1 = timeX(s, to < end ? to : end);
+            const int16_t yy = y(part == 0 ? b[i].centi : scheduledCenti(s, stop));
+            if (prevY >= 0 && prevY != yy) {
+                const int16_t top = prevY < yy ? prevY : yy, bot = prevY < yy ? yy : prevY;
+                p.g.fillRect(x0 - 1, top - 1, 3, bot - top + 3, BASAL);
+            }
+            p.g.fillRect(x0, yy - 1, x1 - x0 + 1, 3, BASAL);
+            prevY = yy;
         }
-        p.g.fillRect(x0, yy - 1, x1 - x0 + 1, 3, BASAL);
-        prevY = yy;
     }
 }
 
@@ -1045,7 +1092,8 @@ void drawValueAndGraph(Painter& p, const ScreenState& s) {
     }
     if (stale && live(s)) {
         // No readings since the last real one: hatch that stretch gray so it never reads as data.
-        const int16_t x0 = timeX(s, s.readings->latest().epoch) + 6;
+        const int64_t last = s.readings->latest().epoch;  // may be before the window: hatch all of it
+        const int16_t x0 = last < graphStart(s) ? PLOT_LEFT : timeX(s, last) + 6;
         for (int16_t y = CHART_TOP; y < CHART_BOTTOM; y++) {
             for (int16_t x = x0 < PLOT_LEFT ? PLOT_LEFT : x0; x < nowX(s); x++) {
                 if ((x + y) % 9 == 0) p.g.drawPixel(x, y, DIM);

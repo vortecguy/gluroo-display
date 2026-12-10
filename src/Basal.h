@@ -1,5 +1,6 @@
 // Delivered basal rates ("Temp Basal" treatments from Gluroo, sent about every 5-30 minutes). Each rate
-// holds until the next one, so the graph draws them as a step line. No Arduino dependencies.
+// holds until the next one or until its duration runs out, whichever comes first; after that the
+// scheduled basal is assumed. The graph draws them as a step line. No Arduino dependencies.
 #pragma once
 
 #include <cstddef>
@@ -9,6 +10,10 @@
 struct BasalRate {
     int64_t epoch = 0;     // seconds, UTC
     uint16_t centi = 0;    // units/hour x 100
+    uint16_t durationMin = 0;  // how long the rate runs; 0 = until the next record
+
+    // When the rate stops applying on its own (0 = only when the next record starts).
+    int64_t ends() const { return durationMin ? epoch + (int64_t)durationMin * 60 : 0; }
 };
 
 constexpr size_t MAX_BASALS = 300;

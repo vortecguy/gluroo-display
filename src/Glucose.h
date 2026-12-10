@@ -68,9 +68,12 @@ public:
         return true;
     }
 
+    // Always keeps the latest reading, however old: with the CGM off for longer than the graph window,
+    // the screen still needs it to show "NO NEW BG" with the boluses and basal since.
     void dropOlderThan(int64_t epoch) {
         size_t keepFrom = 0;
         while (keepFrom < count_ && items_[keepFrom].epoch < epoch) keepFrom++;
+        if (keepFrom == count_ && count_ > 0) keepFrom = count_ - 1;
         if (keepFrom == 0) return;
         memmove(&items_[0], &items_[keepFrom], (count_ - keepFrom) * sizeof(Reading));
         count_ -= keepFrom;
