@@ -20,7 +20,7 @@ Gluroo Display shows the data Gluroo receives about the person you follow: gluco
 | # | Part | What it shows |
 |---|---|---|
 | 1 | **Latest BG and trend arrow** | The latest reading in its range colour: **green** in your target range, **orange** above it, **red** below it. The arrow is the trend Gluroo reports; two arrows mean a fast change. `LOW` or `HIGH` means the sensor reported a value outside its range. |
-| 2 | **AC \| IOB** | **AC**, active carbs: grams of carbs still being absorbed, from the display's own carb model. **IOB**, insulin on board: Gluroo's own figure. Gray when the data behind them is old. Tap either half to hide or show its curve on the graph. |
+| 2 | **COB \| IOB** | **COB**, carbs on board: grams of carbs still being absorbed, from the display's own carb model. **IOB**, insulin on board: Gluroo's own figure. Gray when the data behind them is old. Tap either half to hide or show its curve on the graph. |
 | 3 | **Clock** | Local time from the internet. Tap it to hear the BG and insulin; double tap it to show the settings address. |
 | 4 | **Microphone** | Shown only when the **Microphone** setting is on: the display is listening for ["Hey Gluroo"](#hey-gluroo). Gray while listening, green when it has heard you. |
 | 5 | **Estimated BG** | Where BG may be, and when ("by 5:20p"). With the [forecast](#the-forecast) on, this is the value where the forecast line ends, 2 hours ahead, so the two always agree; with it off, where BG may end up once the active carbs and insulin have finished. Hidden when your correction factor is not set or the data is old. When the pump data is more than 20 minutes behind, "Pump data 45 min old" (for example) shows here instead. |
@@ -46,7 +46,7 @@ A small **orange dot** in the top right corner means the last attempt to fetch d
 | Touch | Does |
 |---|---|
 | **Tap the BG value** | Switches to the [large-number view](#the-large-number-view). Tap anywhere to come back. |
-| **Tap AC** | Hides or shows the carb curve on the graph. A hidden curve's half of the pill is drawn as an outline. |
+| **Tap COB** | Hides or shows the carb curve on the graph. A hidden curve's half of the pill is drawn as an outline. |
 | **Tap IOB** | Hides or shows the insulin curve. |
 | **Tap the clock** | Says the BG and insulin on board out loud ([Speech](#speech)). |
 | **Double tap the clock** | Shows the settings address under the clock for a minute (double tap again to hide it). |
@@ -97,7 +97,7 @@ To turn it on, open the settings page (double tap the clock for its address), ta
 <img src="screens/24h.png" width="400" alt="24-hour graph">
 </p>
 <p>
-<img src="screens/ac-hidden.png" width="400" alt="Carb curve hidden: the AC half of the pill is an outline">
+<img src="screens/ac-hidden.png" width="400" alt="Carb curve hidden: the COB half of the pill is an outline">
 <img src="screens/iob-hidden.png" width="400" alt="Insulin curve hidden: the IOB half of the pill is an outline">
 </p>
 
@@ -111,7 +111,7 @@ Swipe right on the graph to see the window before the current one, at the same l
 - Tap **NOW** (bottom right) to jump back to the latest data.
 - If you leave it, the display returns to now by itself after a minute. The time is a setting.
 
-The header (BG, AC, IOB, clock) always shows the latest data, even while the graph shows an earlier time.
+The header (BG, COB, IOB, clock) always shows the latest data, even while the graph shows an earlier time.
 
 ## How it shows old data
 
@@ -123,20 +123,20 @@ A reading that looks current but isn't is the most dangerous thing a display lik
 |---|---|
 | Up to 10 minutes | Normal. |
 | From 10 minutes | The age turns orange. |
-| From 15 minutes (a setting) | **Stale.** The value is gray and crossed out; arrow, change and estimate disappear; AC and IOB turn gray; **NO NEW BG** shows with how long it has been; the graph is hatched from the last reading to now. |
+| From 15 minutes (a setting) | **Stale.** The value is gray and crossed out; arrow, change and estimate disappear; COB and IOB turn gray; **NO NEW BG** shows with how long it has been; the graph is hatched from the last reading to now. |
 | From 60 minutes | The number is replaced by `---`. |
 
 **Why readings stop.** Readings travel from the sensor to a phone, from the phone to Gluroo, and from Gluroo to the display. When the phone is out of range of the sensor or pump, or offline, no new readings reach Gluroo. When it is back in range, the phone uploads what it missed and the display catches up by itself.
 
 **Gluroo's re-posts.** While it has no new readings, Gluroo keeps publishing the last value again every 10 to 18 minutes with a fresh timestamp, so an old value can look only minutes old. The display recognises these re-posts and ignores them: a reading with exactly the same value as the one before it, arriving more than 7½ minutes after it, is treated as a re-post. Real readings come every 5 minutes and nearly always change. The age shown is the age of the last real reading.
 
-**IOB.** Gluroo's IOB has no timestamp. The display turns AC and IOB gray if it could not refresh them for 10 minutes.
+**IOB.** Gluroo's IOB has no timestamp. The display turns COB and IOB gray if it could not refresh them for 10 minutes.
 
 ## The large-number view
 
 <img src="screens/large.png" width="480" alt="Large-number view">
 
-Tap the BG value to show just the reading, very large, with its trend, change, IOB and AC. It follows the same rules for old data. Tap anywhere to return to the graph.
+Tap the BG value to show just the reading, very large, with its trend, change, IOB and COB. It follows the same rules for old data. Tap anywhere to return to the graph.
 
 ## The graph's curves and the estimate
 
@@ -145,8 +145,8 @@ These are calculated by the display from the boluses, carbs and basal rates in G
 - **Carbs absorbing** (pink): each carb entry is absorbed along a bell-shaped curve that peaks at *carbs absorb fastest at* (default 60 minutes) and ends at *carb absorption time* (default 5 hours). Every meal is treated the same, whatever it was.
 - **Insulin acting** (blue): each bolus acts along a bell-shaped curve that peaks at *insulin peak* (default 75 minutes) and ends at *insulin action time* (default 4 hours). Basal above or below your schedule counts too, if you entered the schedule. The curve is multiplied by your carb ratio, so both curves are in grams of carbs per hour.
 - **Hot pink gap**: carbs absorbing faster than insulin is acting. A pre-bolus moves the blue curve earlier and shrinks the gap.
-- **AC**: grams of carbs not yet absorbed, from the same carb curve. Gluroo's own COB is not used, because it often reads 0.
-- **Estimate**: with the forecast on (the default), the value where the forecast line ends, 2 hours ahead. With it off: latest BG − IOB × correction factor + AC × correction factor ÷ carb ratio. Either way it ignores exercise, illness, hormones and everything else that moves BG.
+- **COB**: grams of carbs not yet absorbed, from the same carb curve. This is the display's own figure: Gluroo's COB is not used, because it often reads 0.
+- **Estimate**: with the forecast on (the default), the value where the forecast line ends, 2 hours ahead. With it off: latest BG − IOB × correction factor + COB × correction factor ÷ carb ratio. Either way it ignores exercise, illness, hormones and everything else that moves BG.
 
 ## The forecast
 

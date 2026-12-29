@@ -43,7 +43,7 @@ The display marks old data in stages (orange age at 10 minutes, crossed out with
 
 ## Its own figures are rough models
 
-Active carbs (AC), the carb and insulin curves, the hot-pink gap, the **forecast line** and the **estimated BG** are calculated by the display, not by Gluroo or the pump:
+Carbs on board (COB), the carb and insulin curves, the hot-pink gap, the **forecast line** and the **estimated BG** are calculated by the display, not by Gluroo or the pump:
 
 - Every meal is assumed to absorb on the same curve, whatever it was.
 - The insulin curve is a generic shape from the action time and peak you enter.

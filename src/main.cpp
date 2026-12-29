@@ -5,7 +5,7 @@
 // settings pages stay reachable at http://<ip>/ and http://gluroo-display.local/ ("Setup" = Gluroo link,
 // targets, time zone, brightness). Hold the screen 6 s to reopen the setup hotspot.
 //
-// Touch: tap the clock to show the settings address for a minute; tap the BG value for the large number (tap again to go back), AC or IOB to hide/show that bell on
+// Touch: tap the clock to show the settings address for a minute; tap the BG value for the large number (tap again to go back), COB or IOB to hide/show that bell on
 // the graph, the graph to switch 6/12/24 hours. Swipe right on the graph for the window before, left to
 // come back, or tap NOW; it returns to now by itself after a minute (a setting).
 #include <Arduino.h>

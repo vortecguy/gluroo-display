@@ -26,7 +26,7 @@ Open-source firmware that turns the **Freenove FNK0104N** 3.5" ESP32-S3 touch di
 <sub>Every part of the screen, numbered. The [user manual](docs/USER-MANUAL.md#the-main-screen) explains each one.</sub>
 
 - **The latest reading** in its range colour (green in range, orange high, red low), its trend arrow, the change since the last reading, and its age.
-- **Active carbs (AC) and insulin on board (IOB)** in a pill at the top, and an **estimated BG**: where the forecast ends up once both have run out.
+- **Carbs on board (COB) and insulin on board (IOB)** in a pill at the top, and an **estimated BG**: where the forecast ends up once both have run out.
 - **The clock and the current basal rate.** Tap the clock and, with a speaker plugged in, it says the BG and insulin on board out loud. Turn the microphone on and **"Hey Gluroo"** does the same, recognised on the display itself.
 - **A graph** of the last 6, 12 or 24 hours: readings, your target range, delivered and scheduled basal, boluses and carbs, and two curves for carbs being absorbed and insulin acting, carried 2 hours into the future.
 - **A 2-hour BG forecast**: the latest reading plus carbs absorbing minus insulin acting, drawn as a dotted line past "now" (dotted because it is an estimate, not a reading). When the carbs run ahead of the insulin it climbs; when the insulin catches up it falls. A red marker shows where it would dip below your low target.
@@ -62,14 +62,14 @@ Plug a small speaker into the board and tap the clock: the display reads out the
 
 It is all driven by touch:
 
-<img src="docs/img/touch-zones.png" width="640" alt="Touch areas: tap the BG for the large number, AC or IOB to show or hide a curve, the clock to hear the BG, and the graph to change its length or swipe through time">
+<img src="docs/img/touch-zones.png" width="640" alt="Touch areas: tap the BG for the large number, COB or IOB to show or hide a curve, the clock to hear the BG, and the graph to change its length or swipe through time">
 
 <sub>The tap areas, drawn from the firmware's own hit boxes.</sub>
 
 | Touch | Does |
 |---|---|
 | The BG value | Large-number view (tap again for the graph) |
-| AC or IOB | Hides or shows that curve on the graph |
+| COB or IOB | Hides or shows that curve on the graph |
 | The clock | Says the BG and insulin on board out loud |
 | Double tap the clock | Shows the settings address for a minute |
 | Say **"Hey Gluroo"** | Says the BG and insulin on board out loud (microphone setting on) |
