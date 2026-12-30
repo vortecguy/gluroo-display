@@ -2,15 +2,15 @@
 
 **[Flyer](docs/flyer.pdf)** · [Install guide](docs/INSTALL.md) · [User manual](docs/USER-MANUAL.md) · [Warnings and limitations](docs/SAFETY.md) · [Download](../../releases/latest)
 
-Open-source firmware that turns the **Freenove FNK0104N** 3.5" ESP32-S3 touch display into a desk or bedside screen for **[Gluroo](https://gluroo.com)** data. It shows the latest glucose, active carbs and insulin, the current basal rate, and a graph modelled on the Gluroo app's chart, read over WiFi from Gluroo's **Global Connect** (Nightscout-compatible) link. No phone, server or Nightscout site is needed beside the screen.
+Open-source firmware that turns the **Freenove FNK0104N** 3.5" ESP32-S3 touch display into a desk or bedside screen for **[Gluroo](https://gluroo.com)** data. It shows the latest glucose, carbs and insulin on board, the current basal rate, and a graph modelled on the Gluroo app's chart, read over WiFi from Gluroo's **Global Connect** (Nightscout-compatible) link. No phone, server or Nightscout site is needed beside the screen.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screens/main.png" alt="158 mg/dL rising, 36 g active carbs, 4.1 u insulin on board, and a 6-hour graph"></td>
+<td width="50%"><img src="docs/screens/main.png" alt="158 mg/dL rising, 36 g carbs on board, 4.1 u insulin on board, and a 6-hour graph"></td>
 <td width="50%"><img src="docs/img/data-age.png" alt="How the screen marks a reading as it gets old: orange age, then crossed out, then hidden"></td>
 </tr>
 <tr>
-<td><b>The main screen.</b> Latest BG and trend, active carbs and insulin on board, the clock and basal rate, and a 6-hour graph.</td>
+<td><b>The main screen.</b> Latest BG and trend, carbs and insulin on board, the clock and basal rate, and a 6-hour graph.</td>
 <td><b>Old data is never shown as new.</b> The age turns orange at 10 minutes, the value is crossed out at 15 and hidden at 60.</td>
 </tr>
 </table>

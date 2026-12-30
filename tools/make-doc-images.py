@@ -73,7 +73,7 @@ def screen_tour():
     items = [
         # (point on the 480x320 screen, label position, anchor, text)
         ((60, 40), (L, 200), "end", "Latest BG and trend arrow"),
-        ((212, 36), (ox + 260, top2), "start", "AC | IOB: active carbs, insulin on board"),
+        ((212, 36), (ox + 260, top2), "start", "COB | IOB: carbs on board, insulin on board"),
         ((450, 30), (R, 210), "start", "Clock"),
         ((344, 22), (ox + 900, top1), "start", "Microphone (when turned on)"),
         ((215, 88), (ox + 40, top1), "start", "Estimated BG: where the forecast ends up"),
@@ -102,7 +102,7 @@ def touch_zones(hits):
     w, h = 960 + 2 * ox, 640 + oy + 50
     body = device(ox, oy, "tour_main", s)
     zones = [  # (hit area, colour, label, label row)
-        ("carbs", "#e86aa0", "Tap AC: carbs on the graph on/off", 30),
+        ("carbs", "#e86aa0", "Tap COB: carbs on the graph on/off", 30),
         ("clock", "#ffffff", "Tap the clock: hear the BG", 30),
         ("value", "#f6a04d", "Tap the BG: large number", 70),
         ("insulin", "#78b4e6", "Tap IOB: insulin on the graph on/off", 70),

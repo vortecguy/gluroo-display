@@ -23,7 +23,7 @@ Gluroo Display shows the data Gluroo receives about the person you follow: gluco
 | 2 | **COB \| IOB** | **COB**, carbs on board: grams of carbs still being absorbed, from the display's own carb model. **IOB**, insulin on board: Gluroo's own figure. Gray when the data behind them is old. Tap either half to hide or show its curve on the graph. |
 | 3 | **Clock** | Local time from the internet. Tap it to hear the BG and insulin; double tap it to show the settings address. |
 | 4 | **Microphone** | Shown only when the **Microphone** setting is on: the display is listening for ["Hey Gluroo"](#hey-gluroo). Gray while listening, green when it has heard you. |
-| 5 | **Estimated BG** | Where BG may be, and when ("by 5:20p"). With the [forecast](#the-forecast) on, this is the value where the forecast line ends, 2 hours ahead, so the two always agree; with it off, where BG may end up once the active carbs and insulin have finished. Hidden when your correction factor is not set or the data is old. When the pump data is more than 20 minutes behind, "Pump data 45 min old" (for example) shows here instead. |
+| 5 | **Estimated BG** | Where BG may be, and when ("by 5:20p"). With the [forecast](#the-forecast) on, this is the value where the forecast line ends, 2 hours ahead, so the two always agree; with it off, where BG may end up once the carbs and insulin on board have finished. Hidden when your correction factor is not set or the data is old. When the pump data is more than 20 minutes behind, "Pump data 45 min old" (for example) shows here instead. |
 | 6 | **Change and age** | The change since the previous reading (`+6`) and how long ago the latest reading was taken (`2m`). The age turns orange after 10 minutes. |
 | 7 | **Basal** (graph) | The basal rate the pump delivered, as a solid step line, and your scheduled basal, dashed (if you entered your schedule in the settings). |
 | 8 | **Readings** | Every reading in the window as a dot, coloured like the value. Gaps mean no readings arrived; nothing is filled in. |
@@ -97,7 +97,7 @@ To turn it on, open the settings page (double tap the clock for its address), ta
 <img src="screens/24h.png" width="400" alt="24-hour graph">
 </p>
 <p>
-<img src="screens/ac-hidden.png" width="400" alt="Carb curve hidden: the COB half of the pill is an outline">
+<img src="screens/cob-hidden.png" width="400" alt="Carb curve hidden: the COB half of the pill is an outline">
 <img src="screens/iob-hidden.png" width="400" alt="Insulin curve hidden: the IOB half of the pill is an outline">
 </p>
 

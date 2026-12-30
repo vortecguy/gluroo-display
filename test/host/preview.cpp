@@ -147,7 +147,7 @@ static void renderDocs() {
     render("doc_24h", x);
     x = d;
     x.showCarbs = false;
-    render("doc_ac_hidden", x);
+    render("doc_cob_hidden", x);
     x = d;
     x.showInsulin = false;
     render("doc_iob_hidden", x);
